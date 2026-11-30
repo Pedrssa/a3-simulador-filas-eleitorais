@@ -429,7 +429,7 @@
           <article class="card animate delay-1">
             <div class="card-label">Nível 0</div>
             <h3>Mais de 80 anos</h3>
-            <p>Comparação estrita: 80 anos exatos não tem "mais de 80". § 3º</p>
+            <p>Literal por padrão: 80 anos exatos não tem "mais de 80". Leituras inclusiva e 81 completos selecionáveis e auditadas. § 3º</p>
           </article>
           <article class="card animate delay-2">
             <div class="card-label">Nível 1</div>
@@ -702,7 +702,7 @@
           <article class="card animate delay-3">
             <div class="feature-tag">Hash encadeado</div>
             <h3>Integridade</h3>
-            <p>Detecta alteração pontual. Não impede reescrita total por quem controla o banco.</p>
+            <p>Detecta alteração pontual. A âncora externa do último hash detecta até a reescrita total do banco.</p>
           </article>
         </div>
         <div class="chain" id="chain">
@@ -743,11 +743,11 @@
           <h2 class="animate delay-2">Suíte automatizada passando</h2>
         </div>
         <div class="grid stats-grid cols-3">
-          <div class="stat-card animate delay-1"><div class="stat-value">134</div><div class="stat-label">testes passando</div></div>
-          <div class="stat-card animate delay-2"><div class="stat-value">7</div><div class="stat-label">arquivos de teste</div></div>
+          <div class="stat-card animate delay-1"><div class="stat-value">166</div><div class="stat-label">testes passando</div></div>
+          <div class="stat-card animate delay-2"><div class="stat-value">9</div><div class="stat-label">arquivos de teste</div></div>
           <div class="stat-card animate delay-3"><div class="stat-value">0</div><div class="stat-label">falhas</div></div>
         </div>
-        <div class="note animate delay-4">Invariantes: nenhum ID duplicado, entradas = saídas, urna exclusiva. Exportação → importação em banco vazio com equivalência linha a linha.</div>
+        <div class="note animate delay-4">Invariantes: nenhum ID duplicado, entradas = saídas, urna exclusiva. Exportação → importação em banco vazio com equivalência linha a linha. Mais 4 testes no navegador real: teclado, leitor de tela e hot reload.</div>
       </div>
     </section>
 
@@ -761,7 +761,7 @@
         </div>
         <ul class="limits">
           <li><b>Dados e pessoas</b>Simulação acadêmica, sem vínculo com a Justiça Eleitoral. Dados fictícios.</li>
-          <li><b>Hipóteses</b>Durações, taxas, probabilidades e metas de SLA são hipóteses, não dados oficiais.</li>
+          <li><b>Hipóteses</b>Taxas, probabilidades e metas de SLA são hipóteses; as durações podem ser calibradas com tempos medidos (CSV).</li>
           <li><b>Aging e cotas</b>São hipóteses de laboratório, não procedimento eleitoral.</li>
           <li><b>Retorno com documento</b>Prazo fixo de 15 min. A espera conta a partir do retorno.</li>
           <li><b>Mesários e fiscais</b>Não votam na simulação (art. 129, § 1º).</li>
@@ -771,8 +771,8 @@
           <li><b>Acompanhante</b>Recebe perfil neutro, sem condições próprias de prioridade.</li>
           <li><b>Presidência ocupada</b>Ocorrências assumidas por um mesário, sem custo extra modelado.</li>
           <li><b>Rastreamento</b>Mostra pontos instrumentados, não todas as linhas executadas.</li>
-          <li><b>Acessibilidade</b>Validação com leitor de tela (NVDA) ainda é manual.</li>
-          <li><b>Hash encadeado</b>Não impede reescrita total do histórico por quem controla o banco.</li>
+          <li><b>Acessibilidade</b>Teclado e árvore do leitor de tela testados no navegador; ouvir com o NVDA fica para o ensaio.</li>
+          <li><b>Hash encadeado</b>Sozinho não impede reescrita total; a âncora externa do último hash detecta.</li>
         </ul>
       </div>
     </section>
