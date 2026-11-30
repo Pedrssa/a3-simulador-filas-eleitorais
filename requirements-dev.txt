@@ -1,0 +1,13 @@
+# Dependencias apenas de desenvolvimento e verificacao.
+# Nao sao necessarias para rodar o aplicativo (use requirements.txt para isso).
+#
+#   pip install -r requirements-dev.txt
+#   python -m playwright install chromium   # navegador usado por tests/e2e
+#
+# Versoes verificadas em 30/11/2026 (Windows 11, Python 3.14.5).
+
+# testes de ponta a ponta em navegador real (tests/e2e/test_navegador.py)
+playwright==1.65.2
+
+# geracao de docs/especificacao_requisitos.docx (scripts/gerar_requisitos.py importa docx)
+python-docx==1.2.0
