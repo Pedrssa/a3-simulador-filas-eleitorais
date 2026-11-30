@@ -94,6 +94,9 @@ class ConfiguracaoSimulacao:
     sla_comuns_min: float = 30.0
     limiar_starvation_min: float = 45.0
 
+    # Leitura de "mais de 80 anos" (art. 129, § 3º): literal | inclusiva | 81_completos.
+    leitura_mais_de_80: str = "literal"
+
     politica: str = "eleitoral"
     politica_params: dict = field(default_factory=dict)
 

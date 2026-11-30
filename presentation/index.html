@@ -325,7 +325,7 @@ img.so-impressao,.so-impressao{display:none!important}
         <li>Pedro Henrique Martins Mattos Paranhos Barreiros <span>1272319265</span></li>
         <li>Ricardo Henrique da Rocha Silva <span>12723114666</span></li>
       </ul>
-      <p class="disciplina">Avaliação A3 · Programação de Soluções Computacionais<br>Python 3.14 + Streamlit · 144 testes automatizados</p>
+      <p class="disciplina">Avaliação A3 · Programação de Soluções Computacionais<br>Python 3.14 + Streamlit · 166 testes automatizados</p>
     </div>
     <figure>
       <img class="foto so-tela" src="media/demo-secao8bit.gif" alt="Animação do simulador: eleitores chegam a uma seção eleitoral em pixel art, entram na fila, são chamados à mesa e votam, enquanto um painel mostra o código Python em execução.">
@@ -716,13 +716,14 @@ self._auditar(<span class="st">"SAIDA_FILA"</span>, justificativa, e, ...,
         <span class="k">Suíte executada em 30/11/2026</span>
         <pre class="cod">&gt; python -m pytest -q
 ..............................................
-144 passed in 12.80s</pre>
+166 passed in 13.21s</pre>
         <table class="tab" style="margin-top:12px">
           <thead><tr><th>Arquivo</th><th style="text-align:right">Testes</th><th>Foco</th></tr></thead>
           <tbody>
             <tr><td><code>test_motor.py</code></td><td class="n">58</td><td>invariantes, retorno com documento, determinismo</td></tr>
             <tr><td><code>test_prioridade.py</code></td><td class="n">27</td><td>limites etários literais, doadores, incisos</td></tr>
             <tr><td><code>test_interface.py</code></td><td class="n">15</td><td>as 4 visões, reruns não duplicam eventos</td></tr>
+            <tr><td><code>test_pendencias.py</code></td><td class="n">22</td><td>leituras dos 80 anos, previsão = futuro, hot reload</td></tr>
             <tr><td><code>test_ancora_calibracao.py</code></td><td class="n">10</td><td>âncora do hash, calibração por CSV</td></tr>
             <tr><td><code>test_coerencia.py</code></td><td class="n">10</td><td>cena = ordem efetiva da heap</td></tr>
             <tr><td><code>test_fila_politicas.py</code></td><td class="n">9</td><td>heap, aging, cotas</td></tr>
@@ -754,44 +755,42 @@ self._auditar(<span class="st">"SAIDA_FILA"</span>, justificativa, e, ...,
 <!-- ========================= 9 · LIMITES ========================= -->
 <section class="slide" id="s9" aria-label="Slide 9: dificuldades, limitações e próximos passos">
   <p class="olho">Limites e próximos passos</p>
-  <h2>O que travou, o que ficou de fora e o que ainda precisa ser confirmado.</h2>
+  <h2>O que travou, como resolvemos e o que fica para depois.</h2>
   <hr class="regua">
   <div class="grade g3">
     <div class="cartao">
-      <span class="k">Dificuldades enfrentadas</span>
+      <span class="k">Dificuldades resolvidas</span>
       <ul class="lista">
-        <li><strong>Aging quebra a heap.</strong> Chave que depende do tempo não reorganiza sozinha: foi preciso
+        <li><strong>Aging quebra a heap.</strong> Chave que depende do tempo não reorganiza sozinha:
         <code>reconstruir</code> + <code>heapify</code> antes de cada seleção, a O(n).</li>
-        <li><strong>Reruns do Streamlit</strong> duplicavam eventos e registros; resolvido com estado de sessão
-        e <code>UNIQUE(execucao_id, seq)</code>.</li>
-        <li><strong>Hot reload</strong> quebra sessões antigas, porque os objetos guardados usam classes do módulo anterior.</li>
-        <li><strong>Leitura literal da norma:</strong> “mais de 80 anos” exclui quem faz 80 anos no dia. A alternativa
-        está registrada como ponto de discussão.</li>
+        <li><strong>Reruns do Streamlit</strong> duplicavam eventos; estado de sessão e
+        <code>UNIQUE(execucao_id, seq)</code>.</li>
+        <li><strong>Hot reload</strong> quebrava a sessão (classes do módulo anterior). Agora ela é detectada e
+        recriada no mesmo cenário e instante: a seed garante o mesmo estado.</li>
+        <li><strong>“Mais de 80 anos”:</strong> três leituras selecionáveis (literal, inclusiva, 81 completos),
+        gravadas na auditoria; o eleitor “faz 80 hoje” mostra a diferença.</li>
       </ul>
     </div>
     <div class="cartao">
-      <span class="k">Limitações assumidas</span>
+      <span class="k">Escopo e garantias</span>
       <ul class="lista">
-        <li><span class="sel neg">não é oficial</span> Simulação acadêmica. Nenhum voto, CPF, título ou biometria.</li>
-        <li><span class="sel sim">simulação</span> O teclado do slide anterior é uma réplica em JavaScript
-        feita para esta apresentação. O motor real é Python.</li>
-        <li><span class="sel ok">fechado</span> Sozinho, o hash encadeado não resiste a quem controla todo o banco;
-        a <strong>âncora externa</strong> do último hash (arquivo .json guardado fora do sistema) detecta essa reescrita.</li>
-        <li><span class="sel neg">limite</span> A projeção da fila considera o instante atual, sem novas chegadas.
-        Não é promessa da ordem futura.</li>
-        <li><span class="sel sim">não testado</span> Leitor de tela (NVDA) no canvas e navegação só por teclado
-        em todos os controles do Streamlit dependem de validação manual.</li>
+        <li><span class="sel neg">não é oficial</span> Tudo é simulação acadêmica. Nenhum voto, CPF, título ou biometria.</li>
+        <li><span class="sel sim">simulação</span> O teclado do slide anterior é uma réplica em JavaScript; o motor real é Python.</li>
+        <li><span class="sel ok">fechado</span> Reescrever o banco inteiro: a <strong>âncora externa</strong> do último hash detecta.</li>
+        <li><span class="sel ok">fechado</span> A previsão roda o resto do dia numa cópia do motor, com as chegadas já
+        programadas: bate com o que acontece em 9 de 9 combinações testadas.</li>
+        <li><span class="sel ok">testado</span> Fluxo inteiro só por teclado, com foco visível; cena exposta como imagem
+        descrita + narração <code>aria-live</code> (4 testes no navegador).</li>
       </ul>
     </div>
     <div class="cartao">
       <span class="k">Próximos passos</span>
       <ul class="lista">
-        <li><span class="sel ok">feito</span> Âncora externa do último hash: baixar na aba Auditoria e conferir
-        o banco contra ela depois.</li>
-        <li><span class="sel ok">feito</span> Calibrar as durações com tempos observados (CSV <code>etapa;minutos</code>,
-        triangular pelo método dos momentos); a fonte fica na auditoria.</li>
-        <li><span class="sel fut">futuro</span> Mais de uma urna por seção — hoje a seção tem exatamente uma.</li>
-        <li><span class="sel fut">futuro</span> Validação com leitor de tela e varredura só por teclado.</li>
+        <li><span class="sel ok">feito</span> Âncora do hash, na aba Auditoria.</li>
+        <li><span class="sel ok">feito</span> Durações calibradas com tempos medidos (CSV <code>etapa;minutos</code>).</li>
+        <li><span class="sel ok">feito</span> Varredura por teclado e árvore de acessibilidade automatizadas.</li>
+        <li><span class="sel fut">futuro</span> Ouvir a cena com o NVDA ligado, no ensaio.</li>
+        <li><span class="sel fut">futuro</span> Mais de uma urna por seção (hoje, uma, como na norma).</li>
       </ul>
       <p class="nota" style="margin-top:10px">Repositório no GitHub, branch <code>main</code>, com contribuições
       distribuídas por área entre os cinco integrantes.</p>

@@ -43,6 +43,7 @@ pip install -r requirements-lock.txt
 
 streamlit run app.py                    # abre em http://localhost:8501
 python -m pytest -q                     # roda a suíte de testes
+python -m pytest tests/e2e -q           # navegador real: teclado, leitor de tela, hot reload (precisa de playwright)
 python scripts/gerar_exemplos.py        # regenera sql/logs.sql e imprime a comparação de políticas
 ```
 

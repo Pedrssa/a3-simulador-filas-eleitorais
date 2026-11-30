@@ -4,7 +4,10 @@ Execução registrada em **30/11/2026** (rodada de auditoria antes da entrega; W
 
 ```
 > python -m pytest -q
-144 passed in 16.13s
+166 passed, 1 skipped in 13.21s
+
+> python -m pytest tests/e2e -q        # navegador real (Playwright + Edge)
+4 passed in 43.69s
 ```
 
 | Arquivo | Testes | O que cobre |
@@ -13,6 +16,8 @@ Execução registrada em **30/11/2026** (rodada de auditoria antes da entrega; W
 | `test_fila_politicas.py` | 9 | heap rejeita duplicado, array interno ≠ ordem efetiva, remoção mantém a propriedade de heap, ordem 80+ → preferencial → comum, desempate estável, política eleitoral nunca promove comum, aging (níveis, piso e **necessidade de reconstruir a heap**), cotas (vaga para comum sem furar quem tem mais de 80) |
 | `test_motor.py` | 58 | retorno com documento (art. 131): sai (AUSENTE), reentra na fila no fim do grupo e vota uma vez; sem retorno antes do encerramento → encaminhado; mesma seed → mesmo log (7 cenários); seed diferente → carga diferente; **velocidade da animação não altera o resultado** (4 tamanhos de passo); invariantes, urna exclusiva e nenhum ID duplicado (7 cenários × 3 políticas); não preempção; prioridade aplicada na admissão; falha de urna; boca de urna sem prisão automática e sem interromper a urna; encerramento com senhas; os 13 incidentes manuais; pausa e avanço unitário; métricas com quem ainda espera; comparação com a mesma carga (o aging reduz a espera máxima dos comuns em mais de 40%) |
 | `test_auditoria.py` | 7 | **rollback** diante de falha no meio do lote (estado do motor restaurado, nada parcial no banco, simulação continua íntegra depois), UNIQUE contra duplicação, exportação → importação em banco vazio com equivalência linha a linha, escaping de literais hostis, texto com aspas e quebras de linha, hash detecta alteração e remoção, logs sem dados de voto |
+| `test_pendencias.py` | 22 | as três leituras de "mais de 80 anos" (literal, inclusiva, 81 completos) nas fronteiras, classe e fundamento, motor aplica e audita a leitura; **previsão com o futuro simulado = o que de fato acontece** (3 cenários × 3 políticas), sem alterar o estado nem gravar no banco; hot reload: sessão de classe antiga detectada e migrada para o mesmo instante, sessão irreconhecível vira demo |
+| `tests/e2e/test_navegador.py` | 4 | (navegador real, pulado sem Playwright) fluxo completo só por teclado com foco sempre visível; painéis da barra lateral abrem pelo teclado; cena exposta ao leitor de tela (imagem descrita, títulos das estações, narração `aria-live`, nomes de ícone não vazam); hot reload editando `motor.py` com o app aberto não quebra a sessão |
 | `test_ancora_calibracao.py` | 10 | âncora confere e aceita registros posteriores; **detecta a reescrita total que a cadeia sozinha aceita**; histórico encurtado e âncora editada; calibração lê CSV com vírgula decimal, preserva a média na triangular, ignora etapa com menos de 5 medições, registra a fonte em `config_json`; CSV inválido recusado (5 casos) |
 | `test_coerencia.py` | 10 | a cada evento, a cena mostra a fila exatamente na ordem efetiva da heap e a cabine só com quem ocupa a urna; cada passo do rastreamento destaca a linha real `rastreador.ponto(`; todos os 8 pontos instrumentados são exercitados; as seleções no rastreamento batem com SAIDA_FILA da auditoria |
 | `test_interface.py` | 15 | (Streamlit AppTest) as quatro visões renderizam sem erro e com aviso acadêmico; trocar de visão preserva a simulação; **reruns não duplicam nem avançam eventos**; ⏭ Próxima chamada para logo após uma SAIDA_FILA; ⟳ Recomeçar demo carrega demo_7min/2026; laboratório da visão 1 usa a heap real; modo apresentação; avançar 1 evento processa exatamente um; iniciar e pausar; reiniciar; troca de política |
@@ -37,8 +42,9 @@ disputando atenção (agora desligadas por padrão, em *Exibição*); explicaç�
 barra lateral cobrindo o conteúdo no celular (agora `initial_sidebar_state="auto"`); apelidos fictícios repetidos
 deixavam a explicação ambígua (agora com o ID).
 
-Depende de validação manual: leitor de tela (NVDA) no canvas e nas tabelas, navegação só por teclado em todos
-os controles do Streamlit, e o ensaio oral cronometrado da equipe.
+Automatizado em 30/11/2026 (`tests/e2e`): navegação só por teclado em todos os controles alcançados pelo Tab, com
+foco visível em cada um (a varredura achou o canvas sem contorno de foco, corrigido), e a árvore de acessibilidade
+que o leitor de tela recebe. Continua manual: ouvir a cena com o NVDA ligado e o ensaio oral cronometrado da equipe.
 
 ## Verificação visual da interface anterior (seis abas)
 
@@ -60,9 +66,9 @@ Problemas encontrados na verificação visual e corrigidos: mesários "flutuando
 cortado; botão "Pausar" continuava visível após o fim da simulação; resultados dos botões da aba E sumiam no
 próximo tick (agora ficam guardados na sessão).
 
-Observação: depois de editar o código com o app aberto, o *hot reload* do Streamlit pode quebrar a sessão
-antiga, porque os objetos guardados usam classes do módulo anterior. Basta recarregar a página. Isso não
-ocorre em uso normal.
+Hot reload (resolvido em 30/11/2026): depois de editar o código com o app aberto, a sessão guardada ainda usa
+classes do módulo anterior. `obter_sessao` detecta isso, descarrega o pacote e recria a simulação no mesmo
+cenário, opções e instante (a seed garante o mesmo estado), avisando por toast.
 
 ## Não testado
 
@@ -84,8 +90,9 @@ Os testes adicionais verificam:
 - falha de persistência na troca sem toast de sucesso, sem registro parcial e
   com preservação da política/configuração anterior.
 
-A projeção considera o instante atual, sem novas chegadas nem avanço de tempo.
-Não é uma promessa da ordem futura sob eventos que ainda não ocorreram.
+A projeção da política (`prever_atendimento`) considera o instante atual, sem novas chegadas. Ao lado dela,
+`prever_com_chegadas` executa o resto do dia numa cópia-sombra do motor, com as chegadas e incidentes já
+programados na carga, e devolve o horário real de chamada de cada pessoa; só ações manuais futuras a invalidam.
 A revisão não incluiu nova validação visual em navegador.
 
 Resultado da suíte completa nesta auditoria: **134 passed in 22.22s** (27 + 9 + 58 + 7 + 10 + 15 + 8).

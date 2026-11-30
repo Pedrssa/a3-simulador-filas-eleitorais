@@ -8,6 +8,7 @@ enquanto "rodando", proporcional ao tempo real decorrido.
 
 from __future__ import annotations
 
+import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -112,8 +113,76 @@ class SessaoSimulacao:
             return None
 
 
+_CAMPOS_PRESERVADOS = ("seed", "politica", "politica_params", "designar_substituto", "tecnico_de_prontidao",
+                       "leitura_mais_de_80", "fonte_duracoes")
+
+
+def _classe_atual(obj) -> bool:
+    """O objeto foi criado pela versão da classe que está carregada agora?"""
+    tipo = type(obj)
+    modulo = sys.modules.get(tipo.__module__)
+    return modulo is not None and getattr(modulo, tipo.__qualname__, None) is tipo
+
+
+def sessao_desatualizada(antiga) -> bool:
+    """Hot reload: o Streamlit recarrega os módulos editados, mas a sessão guardada
+    continua apontando para as classes do módulo anterior (campos novos não existem,
+    isinstance falha). Detecta isso comparando com as classes carregadas agora."""
+    try:
+        m = antiga.motor
+        objetos = (antiga, m, antiga.config, antiga.repo, m.estado, m.estado.secao, m.estado.politica)
+        return not all(_classe_atual(o) for o in objetos)
+    except AttributeError:
+        return True
+
+
+def _descarregar_pacote() -> None:
+    for nome in [n for n in sys.modules if n == "secao8bit" or n.startswith("secao8bit.")]:
+        del sys.modules[nome]
+
+
+def migrar_sessao(antiga) -> tuple[SessaoSimulacao, str]:
+    """Recria a sessão com as classes atuais no mesmo cenário, opções e instante simulado.
+
+    A simulação é determinística pela seed, então reexecutar até o mesmo instante
+    reproduz o mesmo estado. Ações manuais feitas antes do reload não são reaplicadas.
+    """
+    try:
+        cfg_antiga = antiga.config
+        cfg = config_do_cenario(cfg_antiga.cenario)
+        mudancas = {c: getattr(cfg_antiga, c) for c in _CAMPOS_PRESERVADOS if hasattr(cfg_antiga, c)}
+        if mudancas.get("fonte_duracoes", cfg.fonte_duracoes) != cfg.fonte_duracoes:
+            mudancas.update({c: getattr(cfg_antiga, c) for c in vars(cfg) if c.startswith("dur_")})
+        cfg = cfg.com(**mudancas)
+        agora = float(antiga.motor.agora)
+        caminho = getattr(antiga.repo, "caminho", None)
+        velocidade = getattr(antiga, "velocidade", 0.25)
+    except Exception:  # sessão irreconhecível: começa do zero
+        nova = SessaoSimulacao.nova(config_do_cenario("demo_7min"))
+        return nova, "O código foi atualizado; a sessão anterior não pôde ser migrada e a demonstração foi recarregada."
+    try:
+        antiga.repo.fechar()
+    except Exception:
+        pass
+    nova = SessaoSimulacao.nova(cfg, caminho if caminho and caminho != ":memory:" else None)
+    nova.velocidade = velocidade
+    nova.executar(lambda: nova.motor.avancar_ate(agora))
+    return nova, (f"O código foi atualizado; a simulação foi recriada no mesmo cenário e reexecutada até "
+                  f"{nova.motor.hora()[:5]} (ações manuais anteriores não são reaplicadas).")
+
+
 def obter_sessao(st) -> SessaoSimulacao:
     if "sessao" not in st.session_state:
         st.session_state["sessao"] = SessaoSimulacao.nova(config_do_cenario("demo_7min"))
+    elif sessao_desatualizada(st.session_state["sessao"]):
+        if not st.session_state.pop("_pacote_recarregado", False):
+            # Parte do pacote ainda é da versão antiga (o Streamlit só descarrega o arquivo editado):
+            # descarrega tudo e roda de novo, para que a migração use só classes novas.
+            _descarregar_pacote()
+            st.session_state["_pacote_recarregado"] = True
+            st.rerun()
+        st.session_state["sessao"], aviso = migrar_sessao(st.session_state["sessao"])
+        st.toast(aviso)
+    st.session_state.pop("_pacote_recarregado", None)
     return st.session_state["sessao"]
 

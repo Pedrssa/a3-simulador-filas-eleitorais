@@ -123,6 +123,25 @@ def tem_mais_de(nascimento: date, referencia: date, anos: int) -> bool:
     return referencia > _aniversario(nascimento, anos)
 
 
+# Leituras de "mais de 80 anos" (art. 129, § 3º). A literal é a padrão; as outras
+# duas existem para a discussão com o professor poder ser simulada e auditada.
+LEITURAS_80 = {
+    "literal": "Literal: a partir do dia seguinte ao 80º aniversário",
+    "inclusiva": "Inclusiva: já no dia do 80º aniversário",
+    "81_completos": "Restritiva: só com 81 anos completos",
+}
+
+
+def tem_precedencia_80(nascimento: date, referencia: date, leitura: str = "literal") -> bool:
+    if leitura == "literal":
+        return tem_mais_de(nascimento, referencia, IDADE_PRECEDENCIA)
+    if leitura == "inclusiva":
+        return tem_ao_menos(nascimento, referencia, IDADE_PRECEDENCIA)
+    if leitura == "81_completos":
+        return tem_ao_menos(nascimento, referencia, IDADE_PRECEDENCIA + 1)
+    raise ValueError(f"leitura de 'mais de 80 anos' desconhecida: {leitura!r}")
+
+
 def tem_ao_menos(nascimento: date, referencia: date, anos: int) -> bool:
     """Leitura de "igual ou superior a N anos"."""
     return referencia >= _aniversario(nascimento, anos)
@@ -158,16 +177,17 @@ class PerfilPrioridade:
     condicoes: frozenset[Condicao] = field(default_factory=frozenset)
     comprovante_doacao: ComprovanteDoacao | None = None
 
-    def classificar(self, data_eleicao: date) -> Classificacao:
+    def classificar(self, data_eleicao: date, leitura_80: str = "literal") -> Classificacao:
         fundamentos: list[str] = []
         classes: list[ClassePrioridade] = []
         incisos: set[str] = set()
         idade = idade_em_anos(self.nascimento, data_eleicao)
 
-        if tem_mais_de(self.nascimento, data_eleicao, IDADE_PRECEDENCIA):
+        if tem_precedencia_80(self.nascimento, data_eleicao, leitura_80):
             classes.append(ClassePrioridade.MAIS_DE_80)
             incisos.add("VI")
-            fundamentos.append(f"mais de 80 anos ({idade} anos) — art. 129, § 3º")
+            nota = "" if leitura_80 == "literal" else f", leitura {leitura_80.replace('_', ' ')}"
+            fundamentos.append(f"mais de 80 anos ({idade} anos{nota}) — art. 129, § 3º")
         elif tem_ao_menos(self.nascimento, data_eleicao, IDADE_PREFERENCIA):
             classes.append(ClassePrioridade.PREFERENCIAL)
             incisos.add("VI")

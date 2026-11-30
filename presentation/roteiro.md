@@ -181,7 +181,7 @@ mapeada para os 9 slides desta apresentação.
 
 ### Slide 8 — Testes e evidências (~1 min 15)
 
-> "**134 testes**, rodados hoje, em 16 segundos.
+> "**166 testes**, rodados hoje, em 13 segundos, mais 4 no navegador real.
 >
 > Mas o número que importa não é esse, é *o que* eles garantem. O `test_explicacao` confere que a frase
 > que aparece na tela — 'fulano passou à frente de cicrano porque…' — **bate com o registro `SAIDA_FILA`
@@ -193,14 +193,15 @@ mapeada para os 9 slides desta apresentação.
 
 ### Slide 9 — Limites e próximos passos (~1 min 15)
 
-> "Três coisas que travaram. O **aging quebra a heap**: chave que depende do tempo não se reorganiza
-> sozinha, foi preciso reconstruir e refazer o `heapify` antes de cada seleção. Os **reruns do Streamlit**
-> duplicavam eventos, resolvido com estado de sessão e uma restrição `UNIQUE`. E a **leitura literal da
-> norma**: 'mais de 80 anos' exclui quem faz 80 anos no dia da eleição — deixamos registrado como ponto
-> de discussão, porque é defensável dos dois lados.
+> "O que travou e como resolvemos. O **aging quebra a heap**: chave que depende do tempo não se reorganiza
+> sozinha, então reconstruímos e refazemos o `heapify` antes de cada seleção. Os **reruns do Streamlit**
+> duplicavam eventos: estado de sessão e uma restrição `UNIQUE`. O **hot reload** quebrava a sessão; agora
+> ela é recriada no mesmo instante, porque a seed garante o mesmo estado. E 'mais de 80 anos' tem três
+> leituras: em vez de escolher uma no escuro, dá para simular as três e a escolha fica na auditoria.
 >
-> O que fechamos depois do primeiro ensaio: a âncora externa do hash e a calibração das durações com
-> tempos medidos, por CSV. O que ainda não fizemos: validação com leitor de tela e mais de uma urna por seção.
+> Como tudo é simulação, o futuro também é: a previsão de chamada roda o resto do dia numa cópia do motor,
+> com as chegadas já programadas, e bate com o que acontece. Teclado e leitor de tela têm testes no
+> navegador. Fica para depois: ouvir a cena com o NVDA ligado e mais de uma urna por seção.
 >
 > Fechando: a heap responde **quem vai primeiro**, em O(log n). As métricas mostram **quanto custa** essa
 > escolha. E a auditoria em SQL permite **conferir as duas coisas** — sem que o voto de ninguém chegue

@@ -88,6 +88,27 @@ def _detalhes_selecionado(s: SessaoSimulacao) -> None:
     st.markdown(f"**Por que está nesta posição?** {_justificar_posicao(m, e)}")
 
 
+def previsao(m) -> dict[str, dict]:
+    """Previsão com o futuro simulado (cópia-sombra do motor), recalculada só quando o estado muda."""
+    chave = (m.execucao_id, m.estado.eventos_processados, m.agora, len(m.log), m.politica.versao)
+    cache = getattr(m, "_cache_previsao", None)
+    if cache is None or cache[0] != chave:
+        cache = (chave, m.prever_com_chegadas())
+        m._cache_previsao = cache
+    return cache[1]
+
+
+def _texto_previsao(m, e) -> str:
+    p = previsao(m).get(e.id)
+    if p is None:
+        return ""
+    novos = p["passaram_a_frente"]
+    return (f" Simulando o resto do dia (chegadas já programadas na carga), será chamado(a) às **{p['hora'][:5]}**"
+            + (f", depois de {novos} pessoa(s) que ainda nem chegaram." if novos else
+               "; ninguém que ainda vai chegar passará à frente.")
+            + " Ações manuais (inserir eleitor, incidente, troca de política) mudam esse futuro.")
+
+
 def _justificar_posicao(m, e) -> str:
     if e.estado != EstadoEleitor.AGUARDANDO:
         return "Já saiu da fila de prioridade; o registro SAIDA_FILA na auditoria traz a justificativa da chamada."
@@ -98,30 +119,36 @@ def _justificar_posicao(m, e) -> str:
         return f"Recebeu a senha {e.senha}; a chamada segue a ordem decrescente das senhas (art. 160, § 3º)."
     if m.politica.experimental:
         return (f"Posição projetada **{pos + 1}º** de {len(ordem)} pela política "
-                f"**{m.politica.nome}**, considerando cotas e aging no instante atual. "
-                "Novas chegadas e o avanço do tempo podem alterar esta projeção.")
+                f"**{m.politica.nome}**, considerando cotas e aging no instante atual."
+                + _texto_previsao(m, e))
     melhores = sum(1 for x in ordem[:pos] if x.chave[0] < minha[0])
     mesmas = pos - melhores
     return (f"Está em **{pos + 1}º** de {len(ordem)} com chave {tuple(round(v, 1) if isinstance(v, float) else v for v in minha)}. "
             f"À frente: {melhores} pessoa(s) de nível de prioridade melhor e {mesmas} do mesmo nível que chegaram antes "
-            f"({m.politica.nome}).")
+            f"({m.politica.nome})." + _texto_previsao(m, e))
 
 
 def _tabela_posicoes(m) -> pd.DataFrame:
     ordem = {x.eleitor_id: i + 1 for i, x in enumerate(m.prever_atendimento())}
+    futuro = previsao(m)
     linhas = []
     for e in m.secao.eleitores.values():
         if e.finalizado:
             continue
+        f = futuro.get(e.id)
         linhas.append({"ID": e.id, "onde": e.estado.value, "posição na fila": ordem.get(e.id),
                        "prioridade": e.classe.rotulo, "chegada": m.hora(e.chegada)[:5],
-                       "espera (min)": round(e.espera(m.agora), 1)})
+                       "espera (min)": round(e.espera(m.agora), 1),
+                       "chamada prevista": f["hora"][:5] if f else None,
+                       "novos à frente": f["passaram_a_frente"] if f else None})
     for cargo, integ in m.secao.mesa.items():
         linhas.append({"ID": cargo.value, "onde": integ.ocupado_com_incidente or "no posto", "posição na fila": None,
-                       "prioridade": "—", "chegada": "—", "espera (min)": None})
+                       "prioridade": "—", "chegada": "—", "espera (min)": None,
+                       "chamada prevista": None, "novos à frente": None})
     for p in m.secao.apoio.values():
         linhas.append({"ID": p.rotulo, "onde": p.zona, "posição na fila": None, "prioridade": "—",
-                       "chegada": "—", "espera (min)": None})
+                       "chegada": "—", "espera (min)": None,
+                       "chamada prevista": None, "novos à frente": None})
     df = pd.DataFrame(linhas)
     return df.sort_values("posição na fila", na_position="first") if not df.empty else df
 

@@ -12,6 +12,7 @@ from secao8bit.application.calibracao import MODELO_CSV, ErroCalibracao, calibra
 from secao8bit.application.config import CENARIOS, config_do_cenario
 from secao8bit.application.motor import TIPOS_INCIDENTE
 from secao8bit.domain.politicas import POLITICAS_DISPONIVEIS
+from secao8bit.domain.prioridade import LEITURAS_80
 from secao8bit.ui import visoes
 from secao8bit.ui.sessao import TICK_S, VELOCIDADES, obter_sessao
 
@@ -22,7 +23,8 @@ s = obter_sessao(st)
 m = s.motor
 
 TIPOS_ELEITOR = {
-    "comum": "Sem preferência", "mais_de_80": "Mais de 80 anos", "idade_60": "60 anos ou mais",
+    "comum": "Sem preferência", "mais_de_80": "Mais de 80 anos",
+    "aniversario_80": "Faz 80 anos hoje (fronteira do § 3º)", "80_e_meses": "80 anos e alguns meses", "idade_60": "60 anos ou mais",
     "deficiencia": "Pessoa com deficiência", "mobilidade": "Mobilidade reduzida", "gestante": "Gestante",
     "lactante": "Lactante", "crianca_colo": "Com criança de colo", "tea": "Pessoa com TEA",
     "obesidade": "Pessoa obesa", "enfermidade": "Pessoa enferma", "seguranca": "Agente de segurança em serviço",
@@ -64,10 +66,15 @@ with st.sidebar:
         subst = st.checkbox("Presidente designa mesário para identificar durante ocorrências (art. 126)",
                             value=s.config.designar_substituto)
         prontidao = st.checkbox("Técnico de urna de prontidão (chega em 3–6 min)", value=s.config.tecnico_de_prontidao)
+        leitura_80 = st.selectbox("Leitura de “mais de 80 anos” (§ 3º)", list(LEITURAS_80), format_func=LEITURAS_80.get,
+                                  index=list(LEITURAS_80).index(s.config.leitura_mais_de_80),
+                                  help="A literal é a padrão. As outras permitem simular o ponto de discussão; "
+                                       "a escolha fica registrada no config_json da execução.")
         if st.button("⟲ Reiniciar com estas opções", width="stretch"):
             base = config_do_cenario(cenario)
             s.reiniciar(base.com(seed=int(seed), politica=politica, politica_params=params,
                                  designar_substituto=subst, tecnico_de_prontidao=prontidao,
+                                 leitura_mais_de_80=leitura_80,
                                  **st.session_state.get("calibracao", {})))
             st.rerun()
         if politica != s.config.politica or params != s.config.politica_params:
@@ -115,7 +122,8 @@ with st.sidebar:
                 s.reiniciar(config_do_cenario(s.config.cenario).com(
                     seed=s.config.seed, politica=s.config.politica, politica_params=s.config.politica_params,
                     designar_substituto=s.config.designar_substituto,
-                    tecnico_de_prontidao=s.config.tecnico_de_prontidao))
+                    tecnico_de_prontidao=s.config.tecnico_de_prontidao,
+                    leitura_mais_de_80=s.config.leitura_mais_de_80))
                 st.rerun()
 
     with st.expander("Exibição"):
