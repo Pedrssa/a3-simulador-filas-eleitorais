@@ -125,17 +125,23 @@ presentation/               deck web alternativo de 9 slides, roteiro, créditos
 
 ## Versionamento
 
-O repositório está publicado no GitHub, na branch `main`, com histórico de commits.
-O enunciado pede contribuições reais distribuídas entre os integrantes. Por isso, cada pessoa deve commitar a área que estudou e consegue explicar
-na arguição (a divisão sugerida está em `docs/roteiro_apresentacao.md`). Exemplo:
+O desenvolvimento ocorre por **pull requests** (PRs) a partir de branches dedicadas, não por commits diretos em `main`.
 
-```bash
-git add secao8bit/domain/prioridade.py tests/test_prioridade.py docs/regras_eleitorais.md
-git commit -m "Classificação de prioridade conforme art. 129 da Res. 23.751/2026"
+**Fluxo de trabalho:**
+1. Cada integrante cria uma branch para a sua área: `git checkout -b feat/secao8bit-prioridade`
+2. Implementa a contribuição — mantendo testes e documentação alinhados com o código
+3. Faz commits regulares com mensagens descritivas:
+   ```bash
+   git add secao8bit/domain/prioridade.py tests/test_prioridade.py docs/regras_eleitorais.md
+   git commit -m "Classificação de prioridade conforme art. 129 da Res. 23.751/2026"
+   ```
+4. Abre um PR via `gh pr create --title '...' --body '...'` (ou no GitHub web)
+5. A CI (testes e validações) roda automaticamente no PR
+6. Após aprovação e CI verde, a branch é mergeada para `main`
 
-git pull origin main   # o repositório já está no GitHub
-git push origin main
-```
+Assim, a **arguição** pode rastrear a contribuição de cada um pelos commits e PRs. O enunciado pede contribuições reais distribuídas entre os integrantes; esse fluxo garante que cada pessoa possa explicar — e ter evidência — do que implementou.
 
 `.venv/`, `dados/` (banco local) e `exports/` ficam fora do controle de versão (`.gitignore`).
+
+
 
