@@ -66,7 +66,10 @@ usadas no código foram tiradas da Resolução, que é a fonte normativa.
 
 1. **"Mais de 80 anos".** A leitura literal adotada é: no dia em que completa 80 anos, a pessoa tem exatamente
    80 anos, e a precedência começa no dia seguinte. Outra leitura possível exige 81 anos completos. A diferença
-   só afeta quem tem entre 80 anos e 1 dia e 80 anos e 364 dias. Fica como ponto para discutir com o professor.
+   só afeta quem tem entre 80 anos e 1 dia e 80 anos e 364 dias. Fica como ponto para discutir com o professor,
+   e por isso a leitura é configurável (`leitura_mais_de_80`: `literal`, padrão; `inclusiva`, já no dia do
+   aniversário; `81_completos`) e gravada no `config_json` da execução. Os eleitores fictícios "Faz 80 anos hoje"
+   e "80 anos e alguns meses" (Provocar situações) mostram a diferença na fila.
 2. **Acompanhante de pessoa com mais de 80 anos.** O § 4º estende "a preferência" ao acompanhante dos incisos VI–XV,
    e o TRE-PR diz que o direito de quem tem mais de 80 "estende-se ao acompanhante". Por isso o acompanhante
    herda inclusive a classe "mais de 80". O acompanhante de titular dos incisos I–V (candidatos, juízes etc.)

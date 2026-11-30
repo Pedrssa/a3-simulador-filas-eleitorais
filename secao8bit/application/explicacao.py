@@ -152,7 +152,7 @@ def resumo_fila(motor, limite: int = 8) -> list[dict]:
     linhas = []
     for i, x in enumerate(motor.prever_atendimento()[:limite]):
         e = el[x.eleitor_id]
-        linhas.append({"pos": i + 1, "pessoa": nome(e), "icone": e.classe.icone or "—",
+        linhas.append({"pos": i + 1, "id": e.id, "pessoa": nome(e), "icone": e.classe.icone or "—",
                        "prioridade": e.classe.rotulo, "chegou": _hora(motor, e.chegada),
                        "espera": round(e.espera(motor.agora), 1)})
     return linhas

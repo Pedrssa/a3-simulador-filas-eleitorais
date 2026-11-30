@@ -85,6 +85,13 @@ class GeradorCarga:
         comprovante = None
         if tipo == "mais_de_80":
             nasc = _nascimento_para_idade(r, ref, 81, 97)
+        elif tipo == "aniversario_80":  # completa 80 anos no dia da eleição (caso de fronteira do § 3º)
+            try:
+                nasc = ref.replace(year=ref.year - 80)
+            except ValueError:  # eleição em 29/02
+                nasc = date(ref.year - 80, 2, 28)
+        elif tipo == "80_e_meses":  # 80 anos completos, ainda sem 81
+            nasc = ref.replace(year=ref.year - 80, day=1) - timedelta(days=r.randint(30, 300))
         elif tipo == "idade_60":
             nasc = _nascimento_para_idade(r, ref, 60, 79)
         elif tipo == "doador":

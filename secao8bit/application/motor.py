@@ -173,6 +173,44 @@ class MotorSimulacao:
             politica.ao_atender(self.secao.eleitores[entrada.eleitor_id], fila, self.secao.eleitores)
         return ordem
 
+    def prever_com_chegadas(self, limite_eventos: int = 50_000) -> dict[str, dict]:
+        """Quando e em que ordem quem está na fila AGORA será chamado, com o futuro incluído.
+
+        Como tudo é simulado, as chegadas e os incidentes futuros já estão na agenda
+        (carga determinística pela seed). Uma cópia-sombra do motor executa o futuro
+        sem tocar no estado real nem no banco; o resultado é a chamada que de fato
+        acontecerá se ninguém intervir manualmente (inserir eleitor, disparar
+        incidente ou trocar a política mudam o futuro e invalidam a previsão).
+
+        Retorna {eleitor_id: {"ordem", "instante", "hora", "passaram_a_frente"}} para
+        cada pessoa na fila agora; "passaram_a_frente" conta quem ainda não tinha
+        chegado e foi chamado antes dela.
+        """
+        na_fila = {x.eleitor_id for x in self.secao.fila}
+        if not na_fila:
+            return {}
+        sombra = copy.copy(self)
+        sombra.estado = copy.deepcopy(self.estado)
+        sombra.repo, sombra._rollback = AuditoriaEmMemoria(), False
+        sombra.rastreador, sombra.log, sombra.ultimo_erro = Rastreador(), [], None
+        sombra._buf_eleitores, sombra._buf_registros = [], []
+        existentes = set(self.secao.eleitores)
+        previsto: dict[str, dict] = {}
+        novos_chamados, visto, n = 0, 0, 0
+        while len(previsto) < len(na_fila) and not sombra.concluida and n < limite_eventos:
+            sombra.passo()
+            n += 1
+            for r in sombra.log[visto:]:
+                if r.tipo != "SAIDA_FILA":
+                    continue
+                if r.eleitor_id in na_fila:
+                    previsto[r.eleitor_id] = {"ordem": len(previsto) + 1, "instante": r.instante,
+                                              "hora": sombra.hora(r.instante), "passaram_a_frente": novos_chamados}
+                elif r.eleitor_id not in existentes:
+                    novos_chamados += 1
+            visto = len(sombra.log)
+        return previsto
+
     # ------------------------------------------------------------- transações
     def _transacao(self, acao):
         snapshot = copy.deepcopy(self.estado) if self._rollback else None
@@ -360,7 +398,7 @@ class MotorSimulacao:
         eid = f"E-{est.contador_eleitores:04d}"
         if titular is None:
             perfil, ocorr = spec.perfil, spec.ocorrencias
-            classificacao = perfil.classificar(self.config.data_eleicao)
+            classificacao = perfil.classificar(self.config.data_eleicao, self.config.leitura_mais_de_80)
             self.rastreador.ponto(
                 "classificacao", f"Classe '{classificacao.classe.rotulo}': {classificacao.texto}.",
                 antes="sem classe", depois=classificacao.classe.rotulo,

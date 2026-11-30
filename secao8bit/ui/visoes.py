@@ -245,16 +245,19 @@ def visao_ao_vivo(s: SessaoSimulacao, prefs: dict) -> None:
     with c2:
         st.markdown(f"**Quem está esperando** — ordem em que serão chamados ({len(m.secao.fila)} no total)")
         linhas = resumo_fila(m, 8)
+        futuro = abas.previsao(m)
         if not linhas:
             st.caption("Fila vazia.")
         else:
             st.html('<ol class="s8-lista">' + "".join(
                 f'<li><span>{r["pos"]}º</span><span class="tag" style="background:{COR_CLASSE[_classe(r)]}">'
                 f'{escape(r["icone"] if r["icone"] != "—" else "comum")}</span><span>{escape(r["pessoa"])}</span>'
-                f'<span class="m">chegou {r["chegou"]} · {r["espera"]:.0f} min</span></li>' for r in linhas) + "</ol>")
+                f'<span class="m">chegou {r["chegou"]} · {r["espera"]:.0f} min{_previsto(futuro.get(r["id"]))}</span></li>'
+                for r in linhas) + "</ol>")
             if len(m.secao.fila) > 8:
                 st.caption(f"…e mais {len(m.secao.fila) - 8}. A lista completa está na visão 3.")
-        st.caption("Ordem projetada agora, sem contar quem ainda vai chegar.")
+        st.caption("Ordem pela política agora. O horário previsto vem de uma cópia do motor que simula o resto do dia "
+                   "com as chegadas já programadas; +N = quantos ainda vão chegar e passar à frente.")
 
     with st.expander("Detalhes de uma pessoa e texto acessível completo da cena"):
         d1, d2 = st.columns([2, 3], gap="medium")
@@ -262,6 +265,12 @@ def visao_ao_vivo(s: SessaoSimulacao, prefs: dict) -> None:
             abas._detalhes_selecionado(s)
         with d2:
             st.dataframe(abas._tabela_posicoes(m), hide_index=True, width="stretch", height=260)
+
+
+def _previsto(p: dict | None) -> str:
+    if not p:
+        return ""
+    return f" · chamada ≈ {p['hora'][:5]}" + (f" (+{p['passaram_a_frente']})" if p["passaram_a_frente"] else "")
 
 
 def _classe(linha: dict) -> int:

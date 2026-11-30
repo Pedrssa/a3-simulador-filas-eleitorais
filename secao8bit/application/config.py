@@ -82,6 +82,8 @@ class ConfiguracaoSimulacao:
     dur_chegada_policia: Tri = (5.0, 8.0, 15.0)
     dur_avaliacao_boca: Tri = (3.0, 5.0, 8.0)
     prob_boca_tentativa: float = 0.6
+    # De onde vieram as durações acima (vai para config_json da execução, logo para a auditoria).
+    fonte_duracoes: str = "estimativas do cenário"
 
     # Mitigação operacional (modo eleitoral).
     designar_substituto: bool = False  # Presidente designa mesário para identificar (art. 126, caput)
@@ -91,6 +93,9 @@ class ConfiguracaoSimulacao:
     sla_prioritarios_min: float = 15.0
     sla_comuns_min: float = 30.0
     limiar_starvation_min: float = 45.0
+
+    # Leitura de "mais de 80 anos" (art. 129, § 3º): literal | inclusiva | 81_completos.
+    leitura_mais_de_80: str = "literal"
 
     politica: str = "eleitoral"
     politica_params: dict = field(default_factory=dict)

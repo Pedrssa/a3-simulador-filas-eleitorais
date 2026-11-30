@@ -23,7 +23,7 @@
 
 /* ===================== IDENTIDADE ===================== */
 :root{
-  --marfim:#F5F1E8; --grafite:#20242B; --azul:#243B80; --ambar:#D98925;
+  --marfim:#F5F1E8; --grafite:#20242B; --azul:#243B80; --ambar:#D98925; --ambar-texto:#8A5410;
   --papel:#FFFDF8; --linha:#D9D2C2; --linha-forte:#B9B09B;
   --suave:#5A6070; --verde:#1F6F43; --vinho:#9B2C2C;
   --r:6px; --t:220ms; --e:cubic-bezier(.22,.7,.3,1);
@@ -66,7 +66,7 @@ a{color:var(--azul)}
 @keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 .olho{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:clamp(11px,.92vw,13px);
-  letter-spacing:.19em;text-transform:uppercase;color:var(--ambar);margin:0 0 .5em}
+  letter-spacing:.19em;text-transform:uppercase;color:var(--ambar-texto);margin:0 0 .5em}
 .lead{font-size:clamp(16px,1.42vw,21px);color:#343A46;max-width:66ch}
 .regua{height:3px;width:68px;background:var(--ambar);border:0;margin:.9em 0 1.1em}
 
@@ -82,7 +82,7 @@ a{color:var(--azul)}
 .btn[disabled]{opacity:.38;cursor:not-allowed}
 .btn[disabled]:hover{background:var(--papel);color:var(--grafite);border-color:var(--linha-forte)}
 .btn.amb{background:var(--ambar);border-color:var(--ambar);color:#231803}
-.btn.amb:hover{background:#B9731C;border-color:#B9731C;color:#fff}
+.btn.amb:hover{background:var(--ambar-texto);border-color:var(--ambar-texto);color:#fff}
 .contador{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:13px;
   letter-spacing:.1em;color:var(--suave);margin-left:auto;white-space:nowrap}
 .progresso{position:fixed;top:0;left:0;height:3px;background:var(--ambar);z-index:70;
@@ -100,7 +100,7 @@ a{color:var(--azul)}
   font-family:inherit;font-size:15px;color:var(--grafite);
   transition:border-color var(--t) var(--e),transform var(--t) var(--e)}
 .sumario li button:hover{border-color:var(--azul);transform:translateX(3px)}
-.sumario li b{font-family:'Bricolage Grotesque',sans-serif;color:var(--ambar);font-size:13px;letter-spacing:.08em}
+.sumario li b{font-family:'Bricolage Grotesque',sans-serif;color:var(--ambar-texto);font-size:13px;letter-spacing:.08em}
 
 /* ===================== BLOCOS ===================== */
 .grade{display:grid;gap:clamp(16px,2vw,28px)}
@@ -112,8 +112,8 @@ a{color:var(--azul)}
   padding:clamp(14px,1.5vw,20px);box-shadow:var(--sombra)}
 .cartao h3{margin-bottom:.4em}
 .cartao p:last-child{margin-bottom:0}
-.k{font-family:'Bricolage Grotesque',sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.15em;
-  text-transform:uppercase;color:var(--ambar);display:block;margin-bottom:.45em}
+.k{font-family:'Bricolage Grotesque',sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ambar-texto);display:block;margin-bottom:.45em}
 .num{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(28px,3.6vw,48px);
   color:var(--azul);line-height:1;letter-spacing:-.03em}
 .sel{font-family:'Bricolage Grotesque',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;
@@ -123,12 +123,13 @@ a{color:var(--azul)}
 .sel.fut{background:#E7EAF4;color:var(--azul);border:1px solid #BCC6E2}
 .sel.neg{background:#F6E2E2;color:var(--vinho);border:1px solid #E0B4B4}
 .nota{font-size:.84em;color:var(--suave);line-height:1.45}
-.aviso{border-left:4px solid var(--ambar);background:#FAF4E7;padding:11px 15px;border-radius:0 var(--r) var(--r) 0}
-.aviso.lab{border-left-color:var(--vinho);background:#FAEDED}
+.aviso{border:1px solid #E7C78C;background:#FAF4E7;padding:11px 15px;border-radius:var(--r)}
+.aviso.lab{border-color:#E0B4B4;background:#FAEDED}
 ul.lista{margin:0;padding:0;list-style:none}
-ul.lista li{padding:7px 0;border-bottom:1px solid var(--linha);display:flex;gap:11px;align-items:baseline}
+ul.lista li{padding:7px 0 7px 18px;border-bottom:1px solid var(--linha);position:relative}
+ul.lista li .sel{margin-right:6px}
 ul.lista li:last-child{border-bottom:0}
-ul.lista li::before{content:"";flex:0 0 7px;height:7px;margin-top:.52em;background:var(--ambar);border-radius:50%}
+ul.lista li::before{content:"";position:absolute;left:0;top:calc(7px + .62em);width:7px;height:7px;background:var(--ambar);border-radius:50%}
 img.foto{width:100%;height:auto;display:block;border:1px solid var(--linha-forte);border-radius:var(--r);
   box-shadow:var(--sombra);background:#12141A}
 figure{margin:0}
@@ -153,9 +154,9 @@ pre.cod .cm{color:#8C96B5}pre.cod .kw{color:#F0A95B}pre.cod .st{color:#9FD1A0}
 .capa .sub{font-size:clamp(17px,1.6vw,24px);color:#343A46;margin-bottom:1.1em;max-width:30ch}
 .equipe{display:grid;gap:5px;margin:0;padding:0;list-style:none;border-top:1px solid var(--linha);padding-top:12px}
 .equipe li{display:flex;justify-content:space-between;gap:16px;font-size:.9em;padding:2px 0}
-.equipe li span{font-family:ui-monospace,Consolas,monospace;font-size:.85em;color:var(--suave)}
-.disciplina{font-family:'Bricolage Grotesque',sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--suave);margin-top:14px;border-top:1px solid var(--linha);padding-top:12px}
+.equipe li span{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--suave)}
+.disciplina{font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:700;letter-spacing:.01em;
+  color:var(--suave);margin-top:14px;border-top:1px solid var(--linha);padding-top:12px}
 
 /* ===================== DIAGRAMA INTERATIVO ===================== */
 .diagrama{width:100%;height:auto;display:block}
@@ -171,7 +172,7 @@ pre.cod .cm{color:#8C96B5}pre.cod .kw{color:#F0A95B}pre.cod .st{color:#9FD1A0}
   transition:stroke var(--t) var(--e),stroke-width var(--t) var(--e),opacity var(--t) var(--e)}
 .aresta.on{stroke:var(--ambar);stroke-width:3;marker-end:url(#setaA)}
 .aresta.off{opacity:.3}
-.rotulo-aresta{font-family:ui-monospace,Consolas,monospace;font-size:10px;fill:var(--suave)}
+.rotulo-aresta{font-family:ui-monospace,Consolas,monospace;font-size:11px;fill:var(--suave)}
 .painel-nó{min-height:112px}
 
 /* ===================== FLUXO (etapas) ===================== */
@@ -189,14 +190,14 @@ pre.cod .cm{color:#8C96B5}pre.cod .kw{color:#F0A95B}pre.cod .st{color:#9FD1A0}
 .sim-cab{background:var(--azul);color:#fff;padding:7px 14px;display:flex;align-items:center;gap:11px;flex-wrap:wrap}
 .sim-cab b{font-family:'Bricolage Grotesque',sans-serif;font-size:12px;letter-spacing:.17em;text-transform:uppercase}
 .sim-cab .tagsim{background:var(--ambar);color:#231803;font-family:'Bricolage Grotesque',sans-serif;
-  font-size:10.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;padding:2px 8px;border-radius:999px}
-.sim-cab .mini{font-size:11.5px;opacity:.88;margin-left:auto}
+  font-size:11.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+.sim-cab .mini{font-size:12.5px;opacity:.88;margin-left:auto}
 .sim-corpo{padding:14px;display:grid;grid-template-columns:minmax(0,255px) minmax(0,1fr);gap:16px}
 .visor{background:#141821;color:#F2E9D5;border-radius:var(--r);padding:9px 12px;margin-bottom:9px}
-.visor .rot{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#8C96B5;
+.visor .rot{font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:#8C96B5;
   font-family:'Bricolage Grotesque',sans-serif;font-weight:700}
 .visor .val{font-family:ui-monospace,Consolas,monospace;font-size:30px;letter-spacing:.14em;line-height:1.25}
-.visor .msg{font-size:11.5px;color:#C8C2B2;min-height:2.5em;line-height:1.35}
+.visor .msg{font-size:12.5px;color:#C8C2B2;min-height:2.5em;line-height:1.35}
 .teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .teclado button{font-family:ui-monospace,Consolas,monospace;font-size:19px;font-weight:700;
   padding:11px 0;background:#EDE7D8;border:1px solid var(--linha-forte);border-radius:var(--r);cursor:pointer;
@@ -206,7 +207,7 @@ pre.cod .cm{color:#8C96B5}pre.cod .kw{color:#F0A95B}pre.cod .st{color:#9FD1A0}
 .teclado button.corr{grid-column:span 1;background:#F6E2E2;border-color:#E0B4B4;color:var(--vinho);font-size:12.5px;font-family:inherit;font-weight:700}
 .teclado button.conf{grid-column:span 2;background:#E3F1E8;border-color:#AFD6C1;color:var(--verde);font-size:12.5px;font-family:inherit;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}
-.chip{font-size:11.5px;padding:4px 9px;border:1px solid var(--linha-forte);border-radius:999px;
+.chip{font-size:12.5px;padding:4px 9px;border:1px solid var(--linha-forte);border-radius:999px;
   background:var(--papel);cursor:pointer;font-family:inherit;color:var(--grafite);
   transition:background var(--t) var(--e),border-color var(--t) var(--e)}
 .chip[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#fff}
@@ -214,8 +215,8 @@ pre.cod .cm{color:#8C96B5}pre.cod .kw{color:#F0A95B}pre.cod .st{color:#9FD1A0}
 .pess{border:2px solid var(--linha-forte);border-radius:var(--r);background:var(--papel);padding:5px 8px;
   min-width:78px;text-align:center;animation:entra 200ms var(--e) both}
 .pess .id{font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:700}
-.pess .cl{font-size:10px;margin-top:2px;padding:1px 5px;border-radius:3px;display:inline-block}
-.pess .hr{font-size:10px;color:var(--suave);display:block;margin-top:2px}
+.pess .cl{font-size:11px;margin-top:2px;padding:1px 5px;border-radius:3px;display:inline-block}
+.pess .hr{font-size:11px;color:var(--suave);display:block;margin-top:2px}
 .pess.c0{border-color:#D9A400}.pess.c0 .cl{background:#FBE9B5}
 .pess.c1{border-color:#4A7FB5}.pess.c1 .cl{background:#D7E6F5}
 .pess.c2{border-color:#C06C86}.pess.c2 .cl{background:#F7DDE4}
@@ -224,8 +225,8 @@ pre.cod .cm{color:#8C96B5}pre.cod .kw{color:#F0A95B}pre.cod .st{color:#9FD1A0}
 .heap-arr{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0}
 .cel{min-width:62px;border:1px solid var(--linha-forte);border-radius:4px;background:var(--papel);
   text-align:center;padding:3px 5px}
-.cel .i{font-family:ui-monospace,Consolas,monospace;font-size:10px;color:var(--suave)}
-.cel .v{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;font-weight:700}
+.cel .i{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--suave)}
+.cel .v{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;font-weight:700}
 .apur{width:100%;border-collapse:collapse;font-size:.86em}
 .apur th,.apur td{padding:5px 8px;border-bottom:1px solid var(--linha);text-align:left}
 .apur td.n{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace}
@@ -241,7 +242,7 @@ pre.cod .cm{color:#8C96B5}pre.cod .kw{color:#F0A95B}pre.cod .st{color:#9FD1A0}
   .regua{margin:.55em 0 .75em}
   .olho{font-size:11px;margin-bottom:.35em}
   .cartao{padding:12px 14px}
-  ul.lista li{padding:5px 0}
+  ul.lista li{padding:5px 0 5px 18px}
   .num{font-size:30px}
   .grade{gap:14px}
   .etapas{margin-bottom:10px}
@@ -249,7 +250,7 @@ pre.cod .cm{color:#8C96B5}pre.cod .kw{color:#F0A95B}pre.cod .st{color:#9FD1A0}
   table.tab th,table.tab td{padding:5px 8px}
   pre.cod{padding:10px 12px;line-height:1.5}
   .aviso{padding:9px 13px}
-  figcaption{font-size:.76em}
+  figcaption{font-size:.82em}
   .equipe li{font-size:.84em;padding:1px 0}
   .visor .val{font-size:25px}
   .teclado button{padding:8px 0;font-size:17px}
@@ -299,7 +300,7 @@ pre.cod .cm{color:#8C96B5}pre.cod .kw{color:#F0A95B}pre.cod .st{color:#9FD1A0}
   pre.cod .cm{color:#5A6070}pre.cod .kw{color:#8A5410}pre.cod .st{color:#1F6F43}
 }
 img.so-impressao,.so-impressao{display:none!important}
-.dica{position:fixed;bottom:56px;left:50%;transform:translateX(-50%);z-index:55;font-size:11.5px;
+.dica{position:fixed;bottom:56px;left:50%;transform:translateX(-50%);z-index:55;font-size:12.5px;
   color:var(--suave);background:rgba(245,241,232,.92);padding:3px 11px;border-radius:999px;
   border:1px solid var(--linha);pointer-events:none;transition:opacity var(--t) var(--e)}
 </style>
@@ -314,7 +315,6 @@ img.so-impressao,.so-impressao{display:none!important}
 <section class="slide on" id="s1" aria-label="Slide 1: capa">
   <div class="capa">
     <div>
-      <p class="olho">Avaliação A3 · Programação de Soluções Computacionais</p>
       <h1>SEÇÃO 8-BIT</h1>
       <p class="sub">Como uma fila de prioridade decide quem vota primeiro — e como provar que ela decidiu certo.</p>
       <hr class="regua">
@@ -325,7 +325,7 @@ img.so-impressao,.so-impressao{display:none!important}
         <li>Pedro Henrique Martins Mattos Paranhos Barreiros <span>1272319265</span></li>
         <li>Ricardo Henrique da Rocha Silva <span>12723114666</span></li>
       </ul>
-      <p class="disciplina">Simulador de filas de prioridade · Python 3.14 + Streamlit · 134 testes automatizados</p>
+      <p class="disciplina">Avaliação A3 · Programação de Soluções Computacionais<br>Python 3.14 + Streamlit · 166 testes automatizados</p>
     </div>
     <figure>
       <img class="foto so-tela" src="media/demo-secao8bit.gif" alt="Animação do simulador: eleitores chegam a uma seção eleitoral em pixel art, entram na fila, são chamados à mesa e votam, enquanto um painel mostra o código Python em execução.">
@@ -716,13 +716,15 @@ self._auditar(<span class="st">"SAIDA_FILA"</span>, justificativa, e, ...,
         <span class="k">Suíte executada em 30/11/2026</span>
         <pre class="cod">&gt; python -m pytest -q
 ..............................................
-134 passed in 16.05s</pre>
+166 passed in 13.21s</pre>
         <table class="tab" style="margin-top:12px">
           <thead><tr><th>Arquivo</th><th style="text-align:right">Testes</th><th>Foco</th></tr></thead>
           <tbody>
             <tr><td><code>test_motor.py</code></td><td class="n">58</td><td>invariantes, retorno com documento, determinismo</td></tr>
             <tr><td><code>test_prioridade.py</code></td><td class="n">27</td><td>limites etários literais, doadores, incisos</td></tr>
             <tr><td><code>test_interface.py</code></td><td class="n">15</td><td>as 4 visões, reruns não duplicam eventos</td></tr>
+            <tr><td><code>test_pendencias.py</code></td><td class="n">22</td><td>leituras dos 80 anos, previsão = futuro, hot reload</td></tr>
+            <tr><td><code>test_ancora_calibracao.py</code></td><td class="n">10</td><td>âncora do hash, calibração por CSV</td></tr>
             <tr><td><code>test_coerencia.py</code></td><td class="n">10</td><td>cena = ordem efetiva da heap</td></tr>
             <tr><td><code>test_fila_politicas.py</code></td><td class="n">9</td><td>heap, aging, cotas</td></tr>
             <tr><td><code>test_explicacao.py</code></td><td class="n">8</td><td>explicação = registro <code>SAIDA_FILA</code></td></tr>
@@ -753,42 +755,42 @@ self._auditar(<span class="st">"SAIDA_FILA"</span>, justificativa, e, ...,
 <!-- ========================= 9 · LIMITES ========================= -->
 <section class="slide" id="s9" aria-label="Slide 9: dificuldades, limitações e próximos passos">
   <p class="olho">Limites e próximos passos</p>
-  <h2>O que travou, o que ficou de fora e o que ainda precisa ser confirmado.</h2>
+  <h2>O que travou, como resolvemos e o que fica para depois.</h2>
   <hr class="regua">
   <div class="grade g3">
     <div class="cartao">
-      <span class="k">Dificuldades enfrentadas</span>
+      <span class="k">Dificuldades resolvidas</span>
       <ul class="lista">
-        <li><strong>Aging quebra a heap.</strong> Chave que depende do tempo não reorganiza sozinha: foi preciso
+        <li><strong>Aging quebra a heap.</strong> Chave que depende do tempo não reorganiza sozinha:
         <code>reconstruir</code> + <code>heapify</code> antes de cada seleção, a O(n).</li>
-        <li><strong>Reruns do Streamlit</strong> duplicavam eventos e registros; resolvido com estado de sessão
-        e <code>UNIQUE(execucao_id, seq)</code>.</li>
-        <li><strong>Hot reload</strong> quebra sessões antigas, porque os objetos guardados usam classes do módulo anterior.</li>
-        <li><strong>Leitura literal da norma:</strong> “mais de 80 anos” exclui quem faz 80 anos no dia. A alternativa
-        está registrada como ponto de discussão.</li>
+        <li><strong>Reruns do Streamlit</strong> duplicavam eventos; estado de sessão e
+        <code>UNIQUE(execucao_id, seq)</code>.</li>
+        <li><strong>Hot reload</strong> quebrava a sessão (classes do módulo anterior). Agora ela é detectada e
+        recriada no mesmo cenário e instante: a seed garante o mesmo estado.</li>
+        <li><strong>“Mais de 80 anos”:</strong> três leituras selecionáveis (literal, inclusiva, 81 completos),
+        gravadas na auditoria; o eleitor “faz 80 hoje” mostra a diferença.</li>
       </ul>
     </div>
     <div class="cartao">
-      <span class="k">Limitações assumidas</span>
+      <span class="k">Escopo e garantias</span>
       <ul class="lista">
-        <li><span class="sel neg">não é oficial</span> Simulação acadêmica. Nenhum voto, CPF, título ou biometria.</li>
-        <li><span class="sel sim">simulação</span> O teclado do slide anterior é uma réplica em JavaScript
-        feita para esta apresentação. O motor real é Python.</li>
-        <li><span class="sel neg">limite</span> O hash encadeado não resiste a quem controla todo o banco.</li>
-        <li><span class="sel neg">limite</span> A projeção da fila considera o instante atual, sem novas chegadas.
-        Não é promessa da ordem futura.</li>
-        <li><span class="sel sim">não testado</span> Leitor de tela (NVDA) no canvas e navegação só por teclado
-        em todos os controles do Streamlit dependem de validação manual.</li>
+        <li><span class="sel neg">não é oficial</span> Tudo é simulação acadêmica. Nenhum voto, CPF, título ou biometria.</li>
+        <li><span class="sel sim">simulação</span> O teclado do slide anterior é uma réplica em JavaScript; o motor real é Python.</li>
+        <li><span class="sel ok">fechado</span> Reescrever o banco inteiro: a <strong>âncora externa</strong> do último hash detecta.</li>
+        <li><span class="sel ok">fechado</span> A previsão roda o resto do dia numa cópia do motor, com as chegadas já
+        programadas: bate com o que acontece em 9 de 9 combinações testadas.</li>
+        <li><span class="sel ok">testado</span> Fluxo inteiro só por teclado, com foco visível; cena exposta como imagem
+        descrita + narração <code>aria-live</code> (4 testes no navegador).</li>
       </ul>
     </div>
     <div class="cartao">
       <span class="k">Próximos passos</span>
       <ul class="lista">
-        <li><span class="sel fut">futuro</span> Ancorar o último hash fora do sistema, para fechar o limite da auditoria.</li>
-        <li><span class="sel fut">futuro</span> Mais de uma urna por seção — hoje a seção tem exatamente uma.</li>
-        <li><span class="sel fut">futuro</span> Validação com leitor de tela e varredura só por teclado.</li>
-        <li><span class="sel fut">futuro</span> Calibrar as durações de atendimento com dados observados,
-        em vez das estimativas do cenário.</li>
+        <li><span class="sel ok">feito</span> Âncora do hash, na aba Auditoria.</li>
+        <li><span class="sel ok">feito</span> Durações calibradas com tempos medidos (CSV <code>etapa;minutos</code>).</li>
+        <li><span class="sel ok">feito</span> Varredura por teclado e árvore de acessibilidade automatizadas.</li>
+        <li><span class="sel fut">futuro</span> Ouvir a cena com o NVDA ligado, no ensaio.</li>
+        <li><span class="sel fut">futuro</span> Mais de uma urna por seção (hoje, uma, como na norma).</li>
       </ul>
       <p class="nota" style="margin-top:10px">Repositório no GitHub, branch <code>main</code>, com contribuições
       distribuídas por área entre os cinco integrantes.</p>
