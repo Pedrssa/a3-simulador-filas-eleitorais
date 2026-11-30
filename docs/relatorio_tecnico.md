@@ -197,7 +197,8 @@ cada evento, que as posições da fila são a ordem efetiva da heap e que a cabi
 
 ## 10. Limitações
 
-- Durações, taxas e probabilidades são hipóteses, não dados oficiais.
+- Taxas e probabilidades são hipóteses, não dados oficiais; as durações também, a menos que sejam calibradas com
+  tempos medidos (CSV em *Calibrar durações*), e a fonte usada fica registrada na auditoria.
 - Não modelados: mesários e fiscais votando (art. 129, § 1º); primeiro eleitor aguardando o segundo (art. 136);
   falha de urna no meio do voto e votação por cédula (arts. 150 e
   seguintes); justificativa eleitoral; decisão real do Juízo numa impugnação (o modelo assume identidade confirmada).

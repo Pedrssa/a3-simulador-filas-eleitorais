@@ -95,5 +95,5 @@ A projeção da política (`prever_atendimento`) considera o instante atual, sem
 programados na carga, e devolve o horário real de chamada de cada pessoa; só ações manuais futuras a invalidam.
 A revisão não incluiu nova validação visual em navegador.
 
-Resultado da suíte completa nesta auditoria: **134 passed in 22.22s** (27 + 9 + 58 + 7 + 10 + 15 + 8).
+Resultado da suíte completa nesta auditoria (23/11/2026): **134 passed in 22.22s** (27 + 9 + 58 + 7 + 10 + 15 + 8). Na rodada de 30/11/2026, com `test_ancora_calibracao.py` e `test_pendencias.py`: **166 passed** (ver o topo deste documento).
 Verificação de whitespace: `git diff --check` sem erros.

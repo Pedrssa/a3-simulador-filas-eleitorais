@@ -29,7 +29,7 @@ O diagrama de arquitetura do slide 3 é um SVG **original**, escrito para esta a
 
 Todos os números do deck têm fonte em execução registrada:
 
-- `134 passed in 16.05s` — `python -m pytest -q`, 30/11/2026.
+- `166 passed in 13.21s` — `python -m pytest -q`, 30/11/2026 (mais `4 passed` em `python -m pytest tests/e2e -q`).
 - Tabela de comparação de políticas (slide 7) — `python scripts/gerar_exemplos.py`, 30/11/2026,
   cenário `demo_7min`, seed `2026`.
 - `540` eventos e `0` violações de FK — mesma execução de `gerar_exemplos.py`.

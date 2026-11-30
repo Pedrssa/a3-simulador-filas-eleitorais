@@ -88,8 +88,10 @@ docs/                       relatório, regras, UML, dicionário, requisitos, te
 - [Relatório técnico](docs/relatorio_tecnico.md)
 - [Regras eleitorais e rastreabilidade](docs/regras_eleitorais.md)
 - [Matriz de requisitos do enunciado](docs/matriz_requisitos.md)
+- [Especificação de requisitos (DOCX)](docs/especificacao_requisitos.docx): RF, RNF, regras de negócio e critérios de aceite; gerada por `scripts/gerar_requisitos.py`
 - [Eventos e incidentes](docs/eventos.md)
 - [UML e dicionário de classes](docs/dicionario_e_uml.md)
+- [Diagrama de classes renderizado](docs/diagrama_de_classes.pdf) ([PNG](docs/diagrama_de_classes.png))
 - [Testes e evidências](docs/testes.md)
 - [Roteiro da apresentação (20 min)](docs/roteiro_apresentacao.md)
 - [Slides da apresentação](docs/apresentacao_a3.html): versão animada (abra no navegador; setas ou clique nos pontos para navegar; as sequências de heap, retorno, barras e cadeia de hash rodam ao entrar no slide). [PDF estático](docs/apresentacao_a3.pdf) com o estado final de cada animação.
