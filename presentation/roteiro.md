@@ -151,7 +151,9 @@ mapeada para os 9 slides desta apresentação.
 >
 > E agora a parte honesta: o hash encadeado **não é mágica**. Ele detecta alteração ou remoção de um
 > registro. Ele **não** impede quem controla todo o banco de reescrever o histórico inteiro e
-> recalcular os hashes. Para fechar isso, seria preciso ancorar o último hash fora do sistema."
+> recalcular os hashes. Para fechar isso, a aba Auditoria gera uma **âncora**: um arquivo com o último
+> hash, que a gente guarda fora do sistema. Se alguém reescrever o banco inteiro, a cadeia nova até
+> fecha, mas o último hash não bate mais com o ancorado."
 
 ### Slide 7 — Starvation: o resultado medido (~1 min 45)
 
@@ -197,8 +199,8 @@ mapeada para os 9 slides desta apresentação.
 > norma**: 'mais de 80 anos' exclui quem faz 80 anos no dia da eleição — deixamos registrado como ponto
 > de discussão, porque é defensável dos dois lados.
 >
-> O que não fizemos: validação com leitor de tela, mais de uma urna por seção, e o tal do hash ancorado
-> fora do sistema.
+> O que fechamos depois do primeiro ensaio: a âncora externa do hash e a calibração das durações com
+> tempos medidos, por CSV. O que ainda não fizemos: validação com leitor de tela e mais de uma urna por seção.
 >
 > Fechando: a heap responde **quem vai primeiro**, em O(log n). As métricas mostram **quanto custa** essa
 > escolha. E a auditoria em SQL permite **conferir as duas coisas** — sem que o voto de ninguém chegue

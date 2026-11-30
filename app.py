@@ -8,6 +8,7 @@ from __future__ import annotations
 import streamlit as st
 
 from secao8bit import AVISO_ACADEMICO
+from secao8bit.application.calibracao import MODELO_CSV, ErroCalibracao, calibrar, ler_medicoes, mudancas
 from secao8bit.application.config import CENARIOS, config_do_cenario
 from secao8bit.application.motor import TIPOS_INCIDENTE
 from secao8bit.domain.politicas import POLITICAS_DISPONIVEIS
@@ -36,6 +37,7 @@ with st.sidebar:
 
     if st.button("⟳ Carregar demonstração", type="primary", width="stretch",
                  help="Cenário fixo da apresentação: demo_7min, seed 2026, regras eleitorais."):
+        st.session_state.pop("calibracao", None)  # a demonstração usa sempre as estimativas fixas
         s.carregar_demo()
         st.rerun()
     s.velocidade = st.select_slider(
@@ -65,7 +67,8 @@ with st.sidebar:
         if st.button("⟲ Reiniciar com estas opções", width="stretch"):
             base = config_do_cenario(cenario)
             s.reiniciar(base.com(seed=int(seed), politica=politica, politica_params=params,
-                                 designar_substituto=subst, tecnico_de_prontidao=prontidao))
+                                 designar_substituto=subst, tecnico_de_prontidao=prontidao,
+                                 **st.session_state.get("calibracao", {})))
             st.rerun()
         if politica != s.config.politica or params != s.config.politica_params:
             if st.button("Trocar política agora (sem reiniciar)", width="stretch"):
@@ -83,6 +86,37 @@ with st.sidebar:
         incidente = st.selectbox("Disparar incidente", list(TIPOS_INCIDENTE), format_func=TIPOS_INCIDENTE.get)
         if st.button("Disparar", width="stretch"):
             s.executar(lambda: s.motor.disparar_incidente(incidente))
+
+    with st.expander("Calibrar durações"):
+        st.caption("Troque as estimativas do cenário por tempos medidos (CSV com colunas etapa e minutos; "
+                   "mínimo de 5 medições por etapa). A fonte fica registrada na auditoria da execução.")
+        st.download_button("Baixar modelo de CSV", MODELO_CSV, file_name="medicoes_modelo.csv", mime="text/csv",
+                           width="stretch")
+        arquivo = st.file_uploader("Medições observadas (.csv)", type=["csv"], key="csv_medicoes")
+        if arquivo is not None:
+            try:
+                ajustes = calibrar(s.config, ler_medicoes(arquivo.getvalue().decode("utf-8-sig")))
+            except (ErroCalibracao, UnicodeDecodeError) as erro:
+                st.error(f"Não foi possível ler as medições: {erro}")
+            else:
+                st.dataframe([{"etapa": a.etapa, "n": a.n, "média": a.media,
+                               "estimativa (mín, moda, máx)": str(a.estimativa),
+                               "ajustada": str(a.ajustada) if a.aplicada else "poucas medições"}
+                              for a in ajustes], hide_index=True, width="stretch")
+                novos = mudancas(ajustes, f"medições de {arquivo.name}")
+                if novos and st.button("Reiniciar com durações calibradas", width="stretch"):
+                    st.session_state["calibracao"] = novos
+                    s.reiniciar(s.config.com(**novos))
+                    st.rerun()
+        if st.session_state.get("calibracao"):
+            st.caption(f"Em uso: {st.session_state['calibracao']['fonte_duracoes']}")
+            if st.button("Voltar às estimativas do cenário", width="stretch"):
+                st.session_state.pop("calibracao")
+                s.reiniciar(config_do_cenario(s.config.cenario).com(
+                    seed=s.config.seed, politica=s.config.politica, politica_params=s.config.politica_params,
+                    designar_substituto=s.config.designar_substituto,
+                    tecnico_de_prontidao=s.config.tecnico_de_prontidao))
+                st.rerun()
 
     with st.expander("Exibição"):
         prefs = {

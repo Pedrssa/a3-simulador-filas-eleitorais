@@ -153,8 +153,13 @@ número de vezes que cada pessoa foi ultrapassada.
   anterior/posterior e `dados_json` com a chave e o retrato da fila (ordem efetiva) no momento da inserção e
   do atendimento.
 - O **hash encadeado** (SHA-256) detecta alteração ou remoção pontual. Limite: quem controla o banco inteiro
-  pode reescrever todo o histórico e recalcular a cadeia. Para evitar isso, seria preciso ancorar o último hash
-  fora do sistema.
+  pode reescrever todo o histórico e recalcular a cadeia. Para fechar isso, a aba Auditoria exporta uma
+  **âncora** (`gerar_ancora`: execução, total, último seq e último hash, com impressão SHA-256 do próprio arquivo)
+  para guardar fora do sistema; `verificar_com_ancora` confere o banco contra ela e acusa reescrita, histórico
+  encurtado ou âncora editada, aceitando registros posteriores.
+- As durações podem ser **calibradas** com tempos observados (`secao8bit/application/calibracao.py`): CSV
+  `etapa;minutos`, no mínimo 5 medições por etapa, triangular ajustada pelo método dos momentos
+  (mínimo, máximo e moda c = 3·média − a − b). A origem vai em `fonte_duracoes` no `config_json` da execução.
 - `logs.sql` é gerado com escaping SQL (aspas duplicadas, NUL rejeitado) na ordem execucao → eleitor → evento,
   e validado por importação num banco vazio, com comparação linha a linha.
 - Reruns do Streamlit não duplicam nada: o motor fica em `st.session_state` e só avança por ação explícita ou

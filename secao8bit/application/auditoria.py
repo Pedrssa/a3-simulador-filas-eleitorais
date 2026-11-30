@@ -122,3 +122,66 @@ def como_linha(r: RegistroAuditoria) -> dict:
     d["dados_json"] = r.dados_json
     d.pop("dados")
     return d
+
+
+# ------------------------------------------------------------------ âncora externa
+# Fecha o limite descrito no topo do módulo: o último hash (e a contagem) sai do
+# sistema num arquivo pequeno que pode ser publicado, enviado por e-mail ou
+# assinado por terceiro. Quem reescrever o banco inteiro e recalcular os hashes
+# produz uma cadeia íntegra, mas com um último hash diferente do ancorado.
+
+VERSAO_ANCORA = 1
+
+
+def gerar_ancora(registros: list[RegistroAuditoria], emitida_em: str) -> dict:
+    """Resumo publicável da cadeia: execução, total de registros e último hash."""
+    ordenados = sorted(registros, key=lambda r: r.seq)
+    ultimo = ordenados[-1] if ordenados else None
+    corpo = {
+        "versao": VERSAO_ANCORA,
+        "execucao_id": ultimo.execucao_id if ultimo else None,
+        "total_registros": len(ordenados),
+        "ultimo_seq": ultimo.seq if ultimo else None,
+        "ultimo_hash": ultimo.hash if ultimo else HASH_INICIAL,
+        "emitida_em": emitida_em,
+    }
+    corpo["impressao"] = _impressao(corpo)
+    return corpo
+
+
+def _impressao(corpo: dict) -> str:
+    base = {k: v for k, v in corpo.items() if k != "impressao"}
+    return hashlib.sha256(json.dumps(base, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def verificar_com_ancora(registros: list[RegistroAuditoria], ancora: dict) -> tuple[bool, str]:
+    """Confere a cadeia e depois confere que ela ainda contém o ponto ancorado.
+
+    Registros acrescentados depois da âncora são aceitos (a cadeia cresce);
+    qualquer reescrita até o ponto ancorado muda o hash daquele seq e é detectada.
+    """
+    try:
+        if ancora.get("versao") != VERSAO_ANCORA:
+            return False, f"âncora de versão desconhecida: {ancora.get('versao')!r}"
+        if ancora.get("impressao") != _impressao(ancora):
+            return False, "o arquivo da âncora foi editado (impressão não confere)"
+    except AttributeError:
+        return False, "âncora inválida: esperado um objeto JSON"
+    ok, msg = verificar_cadeia(registros)
+    if not ok:
+        return False, msg
+    total = ancora["total_registros"]
+    if total == 0:
+        return True, f"{msg}; âncora vazia (nada a comparar)"
+    por_seq = {r.seq: r for r in registros}
+    if registros and registros[0].execucao_id != ancora["execucao_id"]:
+        return False, f"âncora é da execução {ancora['execucao_id']}, registros são de {registros[0].execucao_id}"
+    alvo = por_seq.get(ancora["ultimo_seq"])
+    if alvo is None or len(registros) < total:
+        return False, f"histórico encurtado: a âncora registrou {total} registros, o banco tem {len(registros)}"
+    if alvo.hash != ancora["ultimo_hash"]:
+        return False, (f"seq {alvo.seq}: hash difere do ancorado — histórico reescrito "
+                       "(a cadeia recalculada é coerente, mas não é a mesma)")
+    extra = len(registros) - total
+    return True, f"{msg}; confere com a âncora de {ancora['emitida_em']}" + (
+        f" (+{extra} registros posteriores)" if extra else "")

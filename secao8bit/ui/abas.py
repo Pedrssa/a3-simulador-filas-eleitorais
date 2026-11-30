@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import html
+import json
 import math
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
 from secao8bit import AVISO_ACADEMICO
+from secao8bit.application.auditoria import gerar_ancora, verificar_com_ancora
 from secao8bit.application.cena import montar_cena
 from secao8bit.application.comparacao import comparar
 from secao8bit.application.metricas import servico_para
@@ -332,6 +335,25 @@ def comparacao_politicas(s: SessaoSimulacao) -> None:
 
 
 # ================================================================ E. auditoria
+def _ancora(s: SessaoSimulacao) -> None:
+    """Âncora externa: o último hash sai do sistema e volta para conferir o banco."""
+    m, repo = s.motor, s.repo
+    st.markdown("**Âncora externa do último hash**")
+    ancora = gerar_ancora(repo.registros(m.execucao_id), datetime.now(timezone.utc).isoformat(timespec="seconds"))
+    st.download_button("Baixar âncora (.json)", json.dumps(ancora, ensure_ascii=False, indent=2),
+                       file_name=f"ancora_{m.execucao_id}.json", mime="application/json", width="stretch",
+                       help="Guarde fora do sistema (e-mail, repositório público, assinatura de terceiro).")
+    arquivo = st.file_uploader("Conferir o banco contra uma âncora", type=["json"], key="ancora_upload")
+    if arquivo is not None:
+        try:
+            recebida = json.loads(arquivo.getvalue().decode("utf-8-sig"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as erro:
+            st.error(f"Âncora ilegível: {erro}")
+        else:
+            ok, msg = verificar_com_ancora(repo.registros(m.execucao_id), recebida)
+            (st.success if ok else st.error)(f"Âncora: {msg}")
+
+
 def aba_auditoria(s: SessaoSimulacao) -> None:
     m, repo = s.motor, s.repo
     if m.ultimo_erro:
@@ -347,7 +369,8 @@ def aba_auditoria(s: SessaoSimulacao) -> None:
             ok, msg = s.resultados[("hash", m.execucao_id)]
             (st.success if ok else st.error)(f"Cadeia de hash: {msg}")
         st.caption("O hash encadeado detecta alteração/remoção isolada. Sozinho, não impede quem controla todo o "
-                   "banco de reescrever o histórico inteiro e recalcular os hashes.")
+                   "banco de reescrever o histórico inteiro e recalcular os hashes — por isso a âncora abaixo.")
+        _ancora(s)
     with c2:
         tipos = [None] + [x["tipo"] for x in repo.contagem_por_tipo(m.execucao_id)]
         f1, f2 = st.columns(2)

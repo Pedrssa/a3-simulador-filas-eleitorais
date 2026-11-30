@@ -81,4 +81,4 @@ Não usar autores ou commits simulados.
 - **Censura nas métricas**: quem ainda espera tem espera ≥ espera observada; excluí-lo esconde o pior caso,
   justamente o de starvation.
 - **Hash encadeado**: detecta adulteração pontual; não impede a reescrita total por quem controla o banco
-  (seria preciso ancorar o hash fora do sistema).
+  (a âncora externa, baixada na aba Auditoria, fecha esse caso).

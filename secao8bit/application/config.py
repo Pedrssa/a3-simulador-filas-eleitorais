@@ -82,6 +82,8 @@ class ConfiguracaoSimulacao:
     dur_chegada_policia: Tri = (5.0, 8.0, 15.0)
     dur_avaliacao_boca: Tri = (3.0, 5.0, 8.0)
     prob_boca_tentativa: float = 0.6
+    # De onde vieram as durações acima (vai para config_json da execução, logo para a auditoria).
+    fonte_duracoes: str = "estimativas do cenário"
 
     # Mitigação operacional (modo eleitoral).
     designar_substituto: bool = False  # Presidente designa mesário para identificar (art. 126, caput)
