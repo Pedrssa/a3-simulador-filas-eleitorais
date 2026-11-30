@@ -1,14 +1,26 @@
 # Testes e evidências
 
-Execução registrada em **30/11/2026** (rodada de auditoria antes da entrega; Windows 11, Python 3.14.5, pytest 9.1.1, Streamlit 1.66.1, versões de `requirements-lock.txt`):
+Execução registrada em **30/11/2026** (rodada de auditoria antes da entrega; Windows 11, Python 3.14.5,
+pytest 9.1.1, Streamlit 1.66.1, pandas 3.1.0, versões de `requirements-lock.txt`). Saída literal dos quatro comandos:
 
 ```
-> python -m pytest -q
-166 passed, 1 skipped in 13.21s
+> python -m pytest -q                      # sem o pacote playwright instalado
+166 passed, 1 skipped in 39.10s
 
-> python -m pytest tests/e2e -q        # navegador real (Playwright + Edge)
-4 passed in 43.69s
+> python -m pytest -q --ignore=tests/e2e   # o que a CI roda
+166 passed in 41.29s
+
+> python -m pytest tests/e2e -q            # navegador real (Playwright 1.65.2 + Chrome Headless Shell 159)
+4 passed in 49.96s
+
+> python -m pytest -q                      # com playwright e navegador instalados (166 + 4)
+170 passed in 158.38s
 ```
+
+**166** é a soma exata da coluna *Testes* da tabela abaixo (27 + 9 + 58 + 7 + 22 + 10 + 10 + 15 + 8) e também o
+que `python -m pytest --collect-only -q` informa (`166 tests collected`). O `1 skipped` é
+`tests/e2e/test_navegador.py`, pulado em bloco (`pytest.importorskip`) quando `playwright` não está instalado —
+por isso seus 4 testes não entram na coleta. Instalado o `requirements-dev.txt` mais o navegador, o total vai a 170.
 
 | Arquivo | Testes | O que cobre |
 |---|---|---|
@@ -72,7 +84,11 @@ cenário, opções e instante (a seed garante o mesmo estado), avisando por toas
 
 ## Não testado
 
-- Outros navegadores além do Chrome; telas de celular.
+- **Firefox e Safari.** A verificação em navegador cobriu Chrome (27/10/2026), Microsoft Edge headless
+  (10/11/2026) e o Chrome Headless Shell do Playwright (30/11/2026) — todos motores Chromium à parte do Edge,
+  que também é Chromium. Firefox (Gecko) e Safari (WebKit) nunca foram exercitados.
+- **Aparelho celular físico.** O layout de 390×844 foi verificado por emulação de viewport (ver acima),
+  nunca num dispositivo real, nem com toque/gestos.
 - Som: o código WebAudio exige um clique dentro do iframe ("Ativar som"). Não foi verificado auditivamente.
 - `sqlite3` de linha de comando não está instalado nesta máquina. A importação de `logs.sql` foi validada
   pelo módulo `sqlite3` do Python (`validar_importacao`), que usa a mesma biblioteca SQLite.
@@ -80,7 +96,9 @@ cenário, opções e instante (a seed garante o mesmo estado), avisando por toas
 
 ## Regressões da revisão de filas e troca de política
 
-Ambiente da revisão: Linux, Python 3.12, Streamlit 1.66.1 e pytest 9.1.1.
+Ambiente de referência (reexecução de 30/11/2026): **Windows 11, Python 3.14.5, Streamlit 1.66.1,
+pytest 9.1.1 e pandas 3.1.0** — o mesmo do topo deste documento. A anotação anterior desta seção dizia
+"Linux, Python 3.12"; não há registro reproduzível dessa execução, então vale o ambiente efetivamente medido.
 Os testes adicionais verificam:
 - projeção da fila e próximo anunciado para eleitoral, aging e cotas;
 - presença de caso em que a cota chama alguém diferente do topo da heap;
@@ -95,5 +113,8 @@ A projeção da política (`prever_atendimento`) considera o instante atual, sem
 programados na carga, e devolve o horário real de chamada de cada pessoa; só ações manuais futuras a invalidam.
 A revisão não incluiu nova validação visual em navegador.
 
-Resultado da suíte completa nesta auditoria (23/11/2026): **134 passed in 22.22s** (27 + 9 + 58 + 7 + 10 + 15 + 8). Na rodada de 30/11/2026, com `test_ancora_calibracao.py` e `test_pendencias.py`: **166 passed** (ver o topo deste documento).
+Resultado da suíte completa na auditoria de **30/11/2026**: **166 passed, 1 skipped in 39.10s**
+(saída literal e os demais comandos no topo deste documento). O total de `134 passed in 22.22s` que constava
+aqui era anterior a `test_pendencias.py` (22) e `test_coerencia.py` (10) e foi removido para que o documento
+não declare dois totais contraditórios.
 Verificação de whitespace: `git diff --check` sem erros.
