@@ -300,6 +300,18 @@ classDiagram
 | `exportar_logs`, `literal_sql` | Gera o `logs.sql` executável com escaping |
 | `validar_importacao` | Importa schema + logs num banco vazio e compara linha a linha |
 
+### Campos de auditoria em `dados_json`
+
+| Campo | Onde | Observação |
+|---|---|---|
+| `tamanho_fila` | `ENTRADA_FILA`, `SAIDA_FILA` | Tamanho **total** da fila no instante do registro. É o número autoritativo. |
+| `ordem_fila` | `ENTRADA_FILA`, `SAIDA_FILA` | Ordem efetiva da heap, **truncada nos 30 primeiros IDs** (`ordem[:30]` em `secao8bit/application/motor.py`). |
+
+> **Limite documentado:** `ordem_fila` é um recorte para manter o log legível e o `dados_json` enxuto — não é a
+> fila inteira. Quando a fila passa de 30 pessoas, o campo mostra só o começo dela; quem precisa do tamanho real
+> deve ler `tamanho_fila`. Isso vale para o requisito 8 da matriz ("estado da fila"): o estado é registrado em
+> todo evento de entrada e saída, com o total exato, e a listagem de IDs é limitada a 30 por decisão de projeto.
+
 ### Estruturas de dados
 
 | Estrutura | Onde | Por quê |
