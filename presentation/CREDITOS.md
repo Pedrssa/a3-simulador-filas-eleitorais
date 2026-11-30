@@ -29,7 +29,9 @@ O diagrama de arquitetura do slide 3 é um SVG **original**, escrito para esta a
 
 Todos os números do deck têm fonte em execução registrada:
 
-- `166 passed in 13.21s` — `python -m pytest -q`, 30/11/2026 (mais `4 passed` em `python -m pytest tests/e2e -q`).
+- `166 passed, 1 skipped in 39.10s` — `python -m pytest -q` em 30/11/2026, sem o pacote `playwright`
+  instalado (o skip é o módulo `tests/e2e`). Com `requirements-dev.txt` e o navegador: `170 passed in 158.38s`;
+  `python -m pytest tests/e2e -q` isolado dá `4 passed in 49.96s`. Detalhes em `docs/testes.md`.
 - Tabela de comparação de políticas (slide 7) — `python scripts/gerar_exemplos.py`, 30/11/2026,
   cenário `demo_7min`, seed `2026`.
 - `540` eventos e `0` violações de FK — mesma execução de `gerar_exemplos.py`.
