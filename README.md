@@ -25,7 +25,7 @@ O GIF é uma prévia animada; para interagir, siga as instruções de execução
 
 ## Requisitos
 
-- Python 3.12 ou mais recente (desenvolvido e testado com 3.14.3 no Windows 11)
+- Python 3.12 ou mais recente (desenvolvido e testado com 3.14.5 no Windows 11)
 - Navegador moderno (Chrome, Edge ou Firefox)
 
 ## Instalação e execução
@@ -42,9 +42,19 @@ pip install -r requirements.txt        # versões diretas fixadas
 pip install -r requirements-lock.txt
 
 streamlit run app.py                    # abre em http://localhost:8501
-python -m pytest -q                     # roda a suíte de testes
-python -m pytest tests/e2e -q           # navegador real: teclado, leitor de tela, hot reload (precisa de playwright)
+python -m pytest -q                     # suíte de testes: 166 passed, 1 skipped (o skip é tests/e2e)
 python scripts/gerar_exemplos.py        # regenera sql/logs.sql e imprime a comparação de políticas
+```
+
+Só para desenvolvimento e verificação (não é preciso para usar o aplicativo):
+
+```bash
+pip install -r requirements-dev.txt     # playwright (tests/e2e) e python-docx (gerar_requisitos.py)
+python -m playwright install chromium   # baixa o navegador usado pelos testes de ponta a ponta
+
+python -m pytest tests/e2e -q           # navegador real: teclado, leitor de tela, hot reload
+python -m pytest -q                     # com o playwright instalado o total vai a 170 passed
+python scripts/gerar_requisitos.py      # regenera docs/especificacao_requisitos.docx
 ```
 
 O banco de auditoria da interface fica em `dados/auditoria.sqlite3` (criado automaticamente).
@@ -79,8 +89,11 @@ secao8bit/infrastructure/   RepositorioAuditoria (SQLite), exportador de logs.sq
 secao8bit/ui/               sessão compartilhada, visões (visoes.py), conteúdo reutilizado (abas.py), componente da cena
 assets/cena8bit/            Canvas + JavaScript (só apresentação)
 sql/schema.sql, sql/logs.sql
-tests/                      pytest (domínio, motor, auditoria, coerência, interface)
-docs/                       relatório, regras, UML, dicionário, requisitos, testes, roteiro
+tests/                      pytest: prioridade, fila e políticas, motor, auditoria, pendências,
+                            coerência cena × heap, explicações, âncora e calibração, interface (AppTest)
+tests/e2e/                  teclado, leitor de tela e hot reload em navegador real (Playwright; pulado sem ele)
+docs/                       relatório, regras, UML, dicionário, requisitos, testes, roteiro, slides 3+7+10
+presentation/               deck web alternativo de 9 slides, roteiro, créditos e capturas da interface
 ```
 
 ## Documentação
@@ -94,7 +107,10 @@ docs/                       relatório, regras, UML, dicionário, requisitos, te
 - [Diagrama de classes renderizado](docs/diagrama_de_classes.pdf) ([PNG](docs/diagrama_de_classes.png))
 - [Testes e evidências](docs/testes.md)
 - [Roteiro da apresentação (20 min)](docs/roteiro_apresentacao.md)
-- [Slides da apresentação](docs/apresentacao_a3.html): versão animada (abra no navegador; setas ou clique nos pontos para navegar; as sequências de heap, retorno, barras e cadeia de hash rodam ao entrar no slide). [PDF estático](docs/apresentacao_a3.pdf) com o estado final de cada animação.
+- [Slides da apresentação](docs/apresentacao_a3.html): versão animada (abra no navegador; setas ou clique nos pontos para navegar; as sequências de heap, retorno, barras e cadeia de hash rodam ao entrar no slide). [PDF estático](docs/apresentacao_a3.pdf) com o estado final de cada animação; há também o [PPTX](docs/apresentacao_a3.pptx). São 15–16 slides na estrutura **3 + 7 + 10** exigida pelo enunciado, para 20 minutos — **este é o deck que segue o formato pedido**, incluindo o bloco de arguição individual.
+- [Apresentação em `presentation/`](presentation/index.html): deck web alternativo de **9 slides**, com narrativa própria para 13–15 minutos e **sem** bloco de arguição individual (portanto não segue a estrutura 3 + 7 + 10 do enunciado). Acompanha [roteiro](presentation/roteiro.md), [créditos e evidências](presentation/CREDITOS.md), [PDF](presentation/apresentacao_slides.pdf) e 5 capturas reais da interface em `presentation/media/`.
+
+  Os dois decks estão vivos e atualizados; **qual deles vai à banca é decisão do grupo**. Nenhum está obsoleto.
 - [Ferramentas usadas no desenvolvimento](docs/ferramentas.md)
 
 ## Integrantes
