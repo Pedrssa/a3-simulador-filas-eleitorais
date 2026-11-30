@@ -103,7 +103,7 @@ de starvation: se a demanda total supera a capacidade, a espera cresce para todo
 
 ## 6. Resultados reproduzíveis (comparação com a mesma carga)
 
-Gerados por `python scripts/gerar_exemplos.py` em 23/11/2026 (após o retorno de quem busca documento). Esperas em minutos, contando quem ainda
+Gerados por `python scripts/gerar_exemplos.py` em 30/11/2026 (após o retorno de quem busca documento). Esperas em minutos, contando quem ainda
 aguardava ("incl.").
 
 **Cenário `starvation`** (seed 7, 30 pessoas/h com preferência e 8/h sem; capacidade da urna ≈ 25–27/h; sem incidentes):
