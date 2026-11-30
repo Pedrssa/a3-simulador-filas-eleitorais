@@ -114,7 +114,7 @@ programados na carga, e devolve o horário real de chamada de cada pessoa; só a
 A revisão não incluiu nova validação visual em navegador.
 
 Resultado da suíte completa na auditoria de **30/11/2026**: **166 passed, 1 skipped in 39.10s**
-(saída literal e os demais comandos no topo deste documento). O total de `134 passed in 22.22s` que constava
-aqui era anterior a `test_pendencias.py` (22) e `test_coerencia.py` (10) e foi removido para que o documento
-não declare dois totais contraditórios.
+(saída literal e os demais comandos no topo deste documento). O total mais antigo que constava aqui foi removido: ele era
+anterior a `test_pendencias.py` (22) e a `test_coerencia.py` (10) e deixava o arquivo com dois totais
+mutuamente exclusivos. Vale apenas a contagem medida acima.
 Verificação de whitespace: `git diff --check` sem erros.
