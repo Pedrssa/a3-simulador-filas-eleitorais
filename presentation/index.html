@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEÇÃO 8-BIT — Filas de prioridade numa seção eleitoral</title>
+<meta name="description" content="Apresentação do simulador de filas de prioridade SEÇÃO 8-BIT — Avaliação A3 de Programação de Soluções Computacionais.">
+
+<style>
+/* ===================== FONTES EMPACOTADAS (offline, sem CDN) ===================== */
+@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:400 800;font-display:swap;
+  src:url('fonts/bricolage-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:400 800;font-display:swap;
+  src:url('fonts/bricolage-latinext.woff2') format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Atkinson Hyperlegible Next';font-style:normal;font-weight:400 700;font-display:swap;
+  src:url('fonts/atkinson-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Atkinson Hyperlegible Next';font-style:normal;font-weight:400 700;font-display:swap;
+  src:url('fonts/atkinson-latinext.woff2') format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+
+/* ===================== IDENTIDADE ===================== */
+:root{
+  --marfim:#F5F1E8; --grafite:#20242B; --azul:#243B80; --ambar:#D98925;
+  --papel:#FFFDF8; --linha:#D9D2C2; --linha-forte:#B9B09B;
+  --suave:#5A6070; --verde:#1F6F43; --vinho:#9B2C2C;
+  --r:6px; --t:220ms; --e:cubic-bezier(.22,.7,.3,1);
+  --sombra:0 1px 0 rgba(32,36,43,.05), 0 10px 26px -18px rgba(32,36,43,.5);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--marfim); color:var(--grafite);
+  font-family:'Atkinson Hyperlegible Next',system-ui,-apple-system,Segoe UI,sans-serif;
+  font-size:clamp(15px,1.15vw,18px); line-height:1.55;
+  -webkit-font-smoothing:antialiased; overflow:hidden;
+}
+h1,h2,h3,h4{font-family:'Bricolage Grotesque','Atkinson Hyperlegible Next',sans-serif;
+  color:var(--azul); letter-spacing:-.018em; line-height:1.06; margin:0;}
+h1{font-size:clamp(34px,5.4vw,70px);font-weight:800}
+h2{font-size:clamp(25px,3.3vw,44px);font-weight:700}
+h3{font-size:clamp(16px,1.45vw,21px);font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 .7em}
+strong{font-weight:700}
+code,.mono{font-family:ui-monospace,'Cascadia Mono',Consolas,'Courier New',monospace;
+  font-size:.86em; letter-spacing:-.01em}
+code{background:#EDE7D8;border:1px solid var(--linha);border-radius:4px;padding:.06em .34em;color:#2E3340}
+a{color:var(--azul)}
+
+/* ===================== ESTRUTURA DE SLIDES ===================== */
+.deck{position:fixed;inset:0}
+.slide{
+  position:absolute; inset:0; display:none;
+  padding:clamp(34px,4.2vh,60px) clamp(26px,5vw,88px) clamp(58px,7vh,78px);
+  overflow-y:auto; overflow-x:hidden;
+  scrollbar-width:thin; scrollbar-color:var(--linha-forte) transparent;
+}
+.slide.on{display:block}
+.slide.on > *{animation:entra var(--t) var(--e) both}
+.slide.on > *:nth-child(2){animation-delay:40ms}
+.slide.on > *:nth-child(3){animation-delay:80ms}
+.slide.on > *:nth-child(4){animation-delay:110ms}
+.slide.on > *:nth-child(5){animation-delay:140ms}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.olho{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:clamp(11px,.92vw,13px);
+  letter-spacing:.19em;text-transform:uppercase;color:var(--ambar);margin:0 0 .5em}
+.lead{font-size:clamp(16px,1.42vw,21px);color:#343A46;max-width:66ch}
+.regua{height:3px;width:68px;background:var(--ambar);border:0;margin:.9em 0 1.1em}
+
+/* ===================== NAVEGAÇÃO ===================== */
+.barra{position:fixed;left:0;right:0;bottom:0;height:46px;z-index:60;
+  display:flex;align-items:center;gap:10px;padding:0 clamp(14px,3vw,30px);
+  background:rgba(245,241,232,.93);backdrop-filter:blur(8px);border-top:1px solid var(--linha)}
+.btn{font-family:'Atkinson Hyperlegible Next',sans-serif;font-size:13px;font-weight:700;
+  color:var(--grafite);background:var(--papel);border:1px solid var(--linha-forte);
+  border-radius:var(--r);padding:6px 13px;cursor:pointer;
+  transition:background var(--t) var(--e),color var(--t) var(--e),border-color var(--t) var(--e)}
+.btn:hover{background:var(--azul);color:#fff;border-color:var(--azul)}
+.btn[disabled]{opacity:.38;cursor:not-allowed}
+.btn[disabled]:hover{background:var(--papel);color:var(--grafite);border-color:var(--linha-forte)}
+.btn.amb{background:var(--ambar);border-color:var(--ambar);color:#231803}
+.btn.amb:hover{background:#B9731C;border-color:#B9731C;color:#fff}
+.contador{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:13px;
+  letter-spacing:.1em;color:var(--suave);margin-left:auto;white-space:nowrap}
+.progresso{position:fixed;top:0;left:0;height:3px;background:var(--ambar);z-index:70;
+  width:0;transition:width var(--t) var(--e)}
+:focus-visible{outline:3px solid var(--ambar);outline-offset:2px;border-radius:3px}
+
+/* sumário */
+.sumario{position:fixed;inset:0;z-index:80;background:rgba(245,241,232,.985);
+  padding:clamp(28px,5vh,60px) clamp(24px,6vw,90px);overflow:auto;display:none}
+.sumario.on{display:block;animation:entra var(--t) var(--e) both}
+.sumario ol{list-style:none;margin:1.4em 0 0;padding:0;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:10px;max-width:1150px}
+.sumario li button{width:100%;text-align:left;display:flex;gap:14px;align-items:baseline;
+  background:var(--papel);border:1px solid var(--linha);border-radius:var(--r);padding:13px 16px;cursor:pointer;
+  font-family:inherit;font-size:15px;color:var(--grafite);
+  transition:border-color var(--t) var(--e),transform var(--t) var(--e)}
+.sumario li button:hover{border-color:var(--azul);transform:translateX(3px)}
+.sumario li b{font-family:'Bricolage Grotesque',sans-serif;color:var(--ambar);font-size:13px;letter-spacing:.08em}
+
+/* ===================== BLOCOS ===================== */
+.grade{display:grid;gap:clamp(16px,2vw,28px)}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g-5-7{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.g-7-5{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.cartao{background:var(--papel);border:1px solid var(--linha);border-radius:var(--r);
+  padding:clamp(14px,1.5vw,20px);box-shadow:var(--sombra)}
+.cartao h3{margin-bottom:.4em}
+.cartao p:last-child{margin-bottom:0}
+.k{font-family:'Bricolage Grotesque',sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ambar);display:block;margin-bottom:.45em}
+.num{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(28px,3.6vw,48px);
+  color:var(--azul);line-height:1;letter-spacing:-.03em}
+.sel{font-family:'Bricolage Grotesque',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;padding:3px 9px;border-radius:999px;display:inline-block;white-space:nowrap}
+.sel.ok{background:#E3F1E8;color:var(--verde);border:1px solid #AFD6C1}
+.sel.sim{background:#FBECD6;color:#8A5410;border:1px solid #E7C78C}
+.sel.fut{background:#E7EAF4;color:var(--azul);border:1px solid #BCC6E2}
+.sel.neg{background:#F6E2E2;color:var(--vinho);border:1px solid #E0B4B4}
+.nota{font-size:.84em;color:var(--suave);line-height:1.45}
+.aviso{border-left:4px solid var(--ambar);background:#FAF4E7;padding:11px 15px;border-radius:0 var(--r) var(--r) 0}
+.aviso.lab{border-left-color:var(--vinho);background:#FAEDED}
+ul.lista{margin:0;padding:0;list-style:none}
+ul.lista li{padding:7px 0;border-bottom:1px solid var(--linha);display:flex;gap:11px;align-items:baseline}
+ul.lista li:last-child{border-bottom:0}
+ul.lista li::before{content:"";flex:0 0 7px;height:7px;margin-top:.52em;background:var(--ambar);border-radius:50%}
+img.foto{width:100%;height:auto;display:block;border:1px solid var(--linha-forte);border-radius:var(--r);
+  box-shadow:var(--sombra);background:#12141A}
+figure{margin:0}
+figcaption{font-size:.8em;color:var(--suave);margin-top:.5em;line-height:1.45}
+table.tab{width:100%;border-collapse:collapse;font-size:.88em}
+table.tab th{font-family:'Bricolage Grotesque',sans-serif;font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--suave);text-align:left;padding:7px 9px;border-bottom:2px solid var(--linha-forte);font-weight:700}
+table.tab td{padding:7px 9px;border-bottom:1px solid var(--linha)}
+table.tab td.n{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace}
+table.tab tr.destaque td{background:#FBECD6}
+pre.cod{background:#1C2030;color:#E8E6DF;border-radius:var(--r);padding:13px 15px;overflow-x:auto;
+  font-family:ui-monospace,Consolas,monospace;font-size:clamp(11px,.85vw,13px);line-height:1.6;margin:0}
+pre.cod .cm{color:#8C96B5}pre.cod .kw{color:#F0A95B}pre.cod .st{color:#9FD1A0}
+
+/* ===================== CAPA ===================== */
+.capa{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(20px,3vw,46px);
+  align-items:center}
+@media (min-width:981px){
+  .capa figure img{max-height:calc(100vh - 235px);object-fit:contain;object-position:center}
+}
+.capa h1{margin:.1em 0 .25em}
+.capa .sub{font-size:clamp(17px,1.6vw,24px);color:#343A46;margin-bottom:1.1em;max-width:30ch}
+.equipe{display:grid;gap:5px;margin:0;padding:0;list-style:none;border-top:1px solid var(--linha);padding-top:12px}
+.equipe li{display:flex;justify-content:space-between;gap:16px;font-size:.9em;padding:2px 0}
+.equipe li span{font-family:ui-monospace,Consolas,monospace;font-size:.85em;color:var(--suave)}
+.disciplina{font-family:'Bricolage Grotesque',sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--suave);margin-top:14px;border-top:1px solid var(--linha);padding-top:12px}
+
+/* ===================== DIAGRAMA INTERATIVO ===================== */
+.diagrama{width:100%;height:auto;display:block}
+.nó{cursor:pointer}
+.nó rect{fill:var(--papel);stroke:var(--linha-forte);stroke-width:1.5;
+  transition:fill var(--t) var(--e),stroke var(--t) var(--e),stroke-width var(--t) var(--e)}
+.nó text{font-family:'Atkinson Hyperlegible Next',sans-serif;font-size:12.5px;fill:var(--grafite);pointer-events:none}
+.nó text.t{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:13.5px;fill:var(--azul)}
+.nó:hover rect,.nó:focus-visible rect{stroke:var(--azul);stroke-width:2.5}
+.nó.ativo rect{fill:#FBECD6;stroke:var(--ambar);stroke-width:3}
+.nó.ativo text.t{fill:#8A5410}
+.aresta{stroke:var(--linha-forte);stroke-width:1.6;fill:none;marker-end:url(#seta);
+  transition:stroke var(--t) var(--e),stroke-width var(--t) var(--e),opacity var(--t) var(--e)}
+.aresta.on{stroke:var(--ambar);stroke-width:3;marker-end:url(#setaA)}
+.aresta.off{opacity:.3}
+.rotulo-aresta{font-family:ui-monospace,Consolas,monospace;font-size:10px;fill:var(--suave)}
+.painel-nó{min-height:112px}
+
+/* ===================== FLUXO (etapas) ===================== */
+.etapas{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:4px 0 14px}
+.etapa{background:var(--papel);border:1px solid var(--linha);border-radius:var(--r);padding:9px 8px;
+  text-align:center;transition:border-color var(--t) var(--e),background var(--t) var(--e),transform var(--t) var(--e)}
+.etapa b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:11px;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--suave);margin-bottom:3px}
+.etapa span{font-size:12px;line-height:1.3;display:block}
+.etapa.ativa{background:#FBECD6;border-color:var(--ambar);transform:translateY(-3px)}
+.etapa.feita{border-color:#AFD6C1;background:#F2F8F4}
+
+/* ===================== PAINEL DE SIMULAÇÃO ===================== */
+.sim{border:2px solid var(--azul);border-radius:var(--r);background:var(--papel);overflow:hidden}
+.sim-cab{background:var(--azul);color:#fff;padding:7px 14px;display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.sim-cab b{font-family:'Bricolage Grotesque',sans-serif;font-size:12px;letter-spacing:.17em;text-transform:uppercase}
+.sim-cab .tagsim{background:var(--ambar);color:#231803;font-family:'Bricolage Grotesque',sans-serif;
+  font-size:10.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+.sim-cab .mini{font-size:11.5px;opacity:.88;margin-left:auto}
+.sim-corpo{padding:14px;display:grid;grid-template-columns:minmax(0,255px) minmax(0,1fr);gap:16px}
+.visor{background:#141821;color:#F2E9D5;border-radius:var(--r);padding:9px 12px;margin-bottom:9px}
+.visor .rot{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#8C96B5;
+  font-family:'Bricolage Grotesque',sans-serif;font-weight:700}
+.visor .val{font-family:ui-monospace,Consolas,monospace;font-size:30px;letter-spacing:.14em;line-height:1.25}
+.visor .msg{font-size:11.5px;color:#C8C2B2;min-height:2.5em;line-height:1.35}
+.teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.teclado button{font-family:ui-monospace,Consolas,monospace;font-size:19px;font-weight:700;
+  padding:11px 0;background:#EDE7D8;border:1px solid var(--linha-forte);border-radius:var(--r);cursor:pointer;
+  color:var(--grafite);transition:background var(--t) var(--e),transform var(--t) var(--e)}
+.teclado button:hover{background:#E1D8C2}
+.teclado button:active{transform:translateY(1px)}
+.teclado button.corr{grid-column:span 1;background:#F6E2E2;border-color:#E0B4B4;color:var(--vinho);font-size:12.5px;font-family:inherit;font-weight:700}
+.teclado button.conf{grid-column:span 2;background:#E3F1E8;border-color:#AFD6C1;color:var(--verde);font-size:12.5px;font-family:inherit;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}
+.chip{font-size:11.5px;padding:4px 9px;border:1px solid var(--linha-forte);border-radius:999px;
+  background:var(--papel);cursor:pointer;font-family:inherit;color:var(--grafite);
+  transition:background var(--t) var(--e),border-color var(--t) var(--e)}
+.chip[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#fff}
+.fila-vis{display:flex;flex-wrap:wrap;gap:6px;min-height:62px;align-content:flex-start}
+.pess{border:2px solid var(--linha-forte);border-radius:var(--r);background:var(--papel);padding:5px 8px;
+  min-width:78px;text-align:center;animation:entra 200ms var(--e) both}
+.pess .id{font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:700}
+.pess .cl{font-size:10px;margin-top:2px;padding:1px 5px;border-radius:3px;display:inline-block}
+.pess .hr{font-size:10px;color:var(--suave);display:block;margin-top:2px}
+.pess.c0{border-color:#D9A400}.pess.c0 .cl{background:#FBE9B5}
+.pess.c1{border-color:#4A7FB5}.pess.c1 .cl{background:#D7E6F5}
+.pess.c2{border-color:#C06C86}.pess.c2 .cl{background:#F7DDE4}
+.pess.c3{border-color:var(--linha-forte)}.pess.c3 .cl{background:#E9E4D6}
+.pess.topo{box-shadow:0 0 0 3px rgba(217,137,37,.45)}
+.heap-arr{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0}
+.cel{min-width:62px;border:1px solid var(--linha-forte);border-radius:4px;background:var(--papel);
+  text-align:center;padding:3px 5px}
+.cel .i{font-family:ui-monospace,Consolas,monospace;font-size:10px;color:var(--suave)}
+.cel .v{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;font-weight:700}
+.apur{width:100%;border-collapse:collapse;font-size:.86em}
+.apur th,.apur td{padding:5px 8px;border-bottom:1px solid var(--linha);text-align:left}
+.apur td.n{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace}
+
+/* ===================== PROJETOR BAIXO (1366×768 e afins) ===================== */
+@media (min-width:981px) and (max-height:830px){
+  body{font-size:15px;line-height:1.48}
+  .slide{padding-top:22px;padding-bottom:52px}
+  h1{font-size:clamp(30px,4.2vw,48px)}
+  h2{font-size:clamp(21px,2.5vw,32px)}
+  h3{font-size:16px}
+  .lead{font-size:16px}
+  .regua{margin:.55em 0 .75em}
+  .olho{font-size:11px;margin-bottom:.35em}
+  .cartao{padding:12px 14px}
+  ul.lista li{padding:5px 0}
+  .num{font-size:30px}
+  .grade{gap:14px}
+  .etapas{margin-bottom:10px}
+  .etapa{padding:7px 6px}
+  table.tab th,table.tab td{padding:5px 8px}
+  pre.cod{padding:10px 12px;line-height:1.5}
+  .aviso{padding:9px 13px}
+  figcaption{font-size:.76em}
+  .equipe li{font-size:.84em;padding:1px 0}
+  .visor .val{font-size:25px}
+  .teclado button{padding:8px 0;font-size:17px}
+}
+
+/* ===================== RESPONSIVO ===================== */
+@media (max-width:980px){
+  body{overflow:auto}
+  .slide{padding:26px 20px 70px}
+  .g2,.g3,.g-5-7,.g-7-5,.capa{grid-template-columns:1fr}
+  .capa{min-height:0}
+  .sim-corpo{grid-template-columns:1fr}
+  .etapas{grid-template-columns:repeat(2,1fr)}
+  .barra{height:52px;gap:7px}
+  .btn{padding:8px 12px}
+  .contador{font-size:12px}
+}
+@media (max-width:420px){
+  .etapas{grid-template-columns:1fr}
+  .barra .rotulo-btn{display:none}
+}
+
+/* ===================== MOVIMENTO REDUZIDO ===================== */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important}
+  .slide.on>*{animation:none}
+  .etapa.ativa{transform:none}
+}
+
+/* ===================== IMPRESSÃO 16:9 ===================== */
+@page{size:297mm 167mm;margin:0}
+@media print{
+  html,body{overflow:visible;background:#fff}
+  .barra,.progresso,.sumario,.dica{display:none!important}
+  .deck{position:static}
+  .slide{position:static!important;display:block!important;break-after:page;page-break-after:always;
+    width:297mm;height:167mm;padding:12mm 14mm;overflow:hidden;animation:none!important}
+  .slide>*{animation:none!important}
+  .capa{min-height:0}
+  .nó.ativo rect{fill:#FBECD6}
+  .aresta{opacity:1!important}
+  .etapa{border-color:var(--linha-forte)}
+  img.so-tela,.so-tela{display:none!important}
+  img.so-impressao,.so-impressao{display:block!important}
+  .sim-corpo{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+  pre.cod{background:#F1EEE6;color:#20242B;border:1px solid var(--linha)}
+  pre.cod .cm{color:#5A6070}pre.cod .kw{color:#8A5410}pre.cod .st{color:#1F6F43}
+}
+img.so-impressao,.so-impressao{display:none!important}
+.dica{position:fixed;bottom:56px;left:50%;transform:translateX(-50%);z-index:55;font-size:11.5px;
+  color:var(--suave);background:rgba(245,241,232,.92);padding:3px 11px;border-radius:999px;
+  border:1px solid var(--linha);pointer-events:none;transition:opacity var(--t) var(--e)}
+</style>
+</head>
+<body>
+
+<div class="progresso" id="progresso"></div>
+
+<main class="deck" id="deck">
+
+<!-- ========================= 1 · CAPA ========================= -->
+<section class="slide on" id="s1" aria-label="Slide 1: capa">
+  <div class="capa">
+    <div>
+      <p class="olho">Avaliação A3 · Programação de Soluções Computacionais</p>
+      <h1>SEÇÃO 8-BIT</h1>
+      <p class="sub">Como uma fila de prioridade decide quem vota primeiro — e como provar que ela decidiu certo.</p>
+      <hr class="regua">
+      <ul class="equipe">
+        <li>Brunno Otavyo de Jesus Aguiar <span>12725192794</span></li>
+        <li>Luis Eduardo Barbosa de Menezes Junior <span>12723122413</span></li>
+        <li>Murilo Ribeiro de Lima <span>12723130019</span></li>
+        <li>Pedro Henrique Martins Mattos Paranhos Barreiros <span>1272319265</span></li>
+        <li>Ricardo Henrique da Rocha Silva <span>12723114666</span></li>
+      </ul>
+      <p class="disciplina">Simulador de filas de prioridade · Python 3.14 + Streamlit · 134 testes automatizados</p>
+    </div>
+    <figure>
+      <img class="foto so-tela" src="media/demo-secao8bit.gif" alt="Animação do simulador: eleitores chegam a uma seção eleitoral em pixel art, entram na fila, são chamados à mesa e votam, enquanto um painel mostra o código Python em execução.">
+      <img class="foto so-impressao" src="media/cena-poster.png" alt="Quadro da animação do simulador mostrando a seção eleitoral em pixel art.">
+      <figcaption><strong>Prévia animada do motor Python</strong>, renderizada com o mesmo Canvas do aplicativo
+      (cenário <code>demo_7min</code>, seed <code>2026</code>). Não é captura da interface Streamlit.
+      Personagens e dados fictícios — <strong>simulação acadêmica sem vínculo com a Justiça Eleitoral</strong>.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ========================= 2 · PERGUNTA ========================= -->
+<section class="slide" id="s2" aria-label="Slide 2: objetivo e requisitos">
+  <p class="olho">O problema</p>
+  <h2>Prioridade estrita diz quem vai primeiro.<br>Ela não garante que alguém chegue a votar.</h2>
+  <hr class="regua">
+  <div class="grade g-5-7">
+    <div>
+      <p class="lead">Uma seção eleitoral tem <strong>uma única urna</strong>. Todo mundo espera na mesma fila,
+      mas o art. 129 da Res. TSE 23.751/2026 manda algumas pessoas passarem à frente.</p>
+      <p class="lead">Se a regra é aplicada ao pé da letra e a chegada de pessoas com preferência não para,
+      quem não tem preferência pode esperar <strong>indefinidamente</strong>. Isso tem nome: <em>starvation</em>.</p>
+      <div class="aviso" style="margin-top:14px">
+        <strong>A pergunta do projeto:</strong> como <em>medir</em>, <em>explicar</em> e <em>auditar</em>
+        a decisão de uma fila de prioridade — sem nunca tocar no voto?
+      </div>
+    </div>
+    <div class="grade g2">
+      <div class="cartao"><span class="k">Requisito do enunciado</span>
+        <h3>Fila de prioridade real</h3>
+        <p>Heap binária mínima (<code>heapq</code>), não uma lista ordenada. Inserir e extrair em <strong>O(log n)</strong>.</p>
+        <p class="nota"><code>secao8bit/domain/fila.py</code></p></div>
+      <div class="cartao"><span class="k">Requisito do domínio</span>
+        <h3>Regra rastreável</h3>
+        <p>Cada classificação aponta para o inciso que a justifica. Nada de “pontos de prioridade” inventados.</p>
+        <p class="nota"><code>domain/prioridade.py</code> · Res. TSE 23.751/2026, art. 129</p></div>
+      <div class="cartao"><span class="k">Requisito de prova</span>
+        <h3>Auditoria em SQL</h3>
+        <p>Toda entrada e saída da fila vira registro SQLite com o estado da fila e <strong>hash encadeado</strong>.</p>
+        <p class="nota"><code>infrastructure/repositorio_sqlite.py</code></p></div>
+      <div class="cartao"><span class="k">Limite autoimposto</span>
+        <h3>O voto fica de fora</h3>
+        <p>Nenhum CPF, título, biometria ou escolha de voto é modelado ou registrado. Só o <strong>fato</strong> de ter votado.</p>
+        <p class="nota">Verificado pelo teste <code>logs sem dados de voto</code></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= 3 · ARQUITETURA ========================= -->
+<section class="slide" id="s3" aria-label="Slide 3: componentes e arquitetura">
+  <p class="olho">Arquitetura</p>
+  <h2>Quem decide, quem desenha e quem guarda a prova são partes diferentes.</h2>
+  <hr class="regua">
+  <div class="grade g-7-5">
+    <div>
+      <svg class="diagrama" viewBox="0 0 640 430" role="img"
+           aria-label="Diagrama em camadas: a interface Streamlit comanda o motor de simulação, que usa o domínio (fila de prioridade, política e classificação) e a agenda de eventos, grava na auditoria SQLite e envia o estado para a cena em Canvas.">
+        <defs>
+          <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#B9B09B"/></marker>
+          <marker id="setaA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#D98925"/></marker>
+        </defs>
+
+        <path class="aresta" data-ar="ui-motor"   d="M190,56 L300,56"/>
+        <path class="aresta" data-ar="motor-dom"  d="M300,112 L190,152"/>
+        <path class="aresta" data-ar="motor-ag"   d="M378,112 L378,152"/>
+        <path class="aresta" data-ar="motor-aud"  d="M455,112 L545,152"/>
+        <path class="aresta" data-ar="motor-cena" d="M352,112 L352,300 L166,300 L166,328"/>
+        <path class="aresta" data-ar="aud-sqlite" d="M558,230 L558,274"/>
+        <path class="aresta" data-ar="cena-ui"    d="M86,330 L86,86"/>
+
+        <text class="rotulo-aresta" x="198" y="48">comandos</text>
+        <text class="rotulo-aresta" x="196" y="140">chave / seleção</text>
+        <text class="rotulo-aresta" x="385" y="140">quando</text>
+        <text class="rotulo-aresta" x="462" y="140">registros</text>
+        <text class="rotulo-aresta" x="232" y="294">estado da cena</text>
+        <text class="rotulo-aresta" x="94"  y="290">HTML</text>
+
+        <g class="nó" data-no="ui" tabindex="0" role="button" aria-describedby="painel-no">
+          <rect x="20" y="28" width="170" height="56" rx="5"/>
+          <text class="t" x="34" y="52">Interface Streamlit</text>
+          <text x="34" y="70">secao8bit/ui/ · app.py</text></g>
+
+        <g class="nó" data-no="motor" tabindex="0" role="button" aria-describedby="painel-no">
+          <rect x="300" y="28" width="212" height="84" rx="5"/>
+          <text class="t" x="314" y="54">MotorSimulacao</text>
+          <text x="314" y="73">application/motor.py</text>
+          <text x="314" y="92">laço de eventos discretos</text></g>
+
+        <g class="nó" data-no="dominio" tabindex="0" role="button" aria-describedby="painel-no">
+          <rect x="20" y="152" width="230" height="100" rx="5"/>
+          <text class="t" x="34" y="177">Domínio</text>
+          <text x="34" y="197">FilaPrioridade (heap)</text>
+          <text x="34" y="215">PoliticaAtendimento</text>
+          <text x="34" y="233">PerfilPrioridade · Seção</text></g>
+
+        <g class="nó" data-no="agenda" tabindex="0" role="button" aria-describedby="painel-no">
+          <rect x="285" y="152" width="175" height="76" rx="5"/>
+          <text class="t" x="299" y="177">AgendaEventos</text>
+          <text x="299" y="196">application/eventos.py</text>
+          <text x="299" y="214">a outra heap</text></g>
+
+        <g class="nó" data-no="auditoria" tabindex="0" role="button" aria-describedby="painel-no">
+          <rect x="490" y="152" width="135" height="78" rx="5"/>
+          <text class="t" x="504" y="177">Auditoria</text>
+          <text x="504" y="196">Repositorio-</text>
+          <text x="504" y="214">Auditoria</text></g>
+
+        <g class="nó" data-no="sqlite" tabindex="0" role="button" aria-describedby="painel-no">
+          <rect x="490" y="276" width="135" height="62" rx="5"/>
+          <text class="t" x="504" y="301">SQLite</text>
+          <text x="504" y="320">schema.sql · logs.sql</text></g>
+
+        <g class="nó" data-no="cena" tabindex="0" role="button" aria-describedby="painel-no">
+          <rect x="20" y="330" width="290" height="68" rx="5"/>
+          <text class="t" x="34" y="355">Cena 8-bit (Canvas + JS)</text>
+          <text x="34" y="374">assets/cena8bit/cena.js</text>
+          <text x="34" y="392">só apresentação — não decide nada</text></g>
+      </svg>
+      <p class="nota" style="margin-top:8px">Diagrama original deste projeto. Clique num bloco — ou chegue nele com <kbd>Tab</kbd> e aperte <kbd>Enter</kbd>.</p>
+    </div>
+    <div>
+      <div class="cartao painel-nó" id="painel-no" aria-live="polite">
+        <span class="k" id="no-k">Selecione um componente</span>
+        <h3 id="no-t">Seis partes, uma regra de ouro</h3>
+        <p id="no-p">A decisão mora no <strong>domínio</strong>. O motor coordena o tempo, a auditoria registra
+        e a cena apenas desenha. Nenhuma dessas três últimas pode alterar quem é chamado.</p>
+        <p class="nota" id="no-f">Clique em um bloco do diagrama para ver a função dele.</p>
+      </div>
+      <div class="cartao" style="margin-top:14px">
+        <span class="k">As duas heaps</span>
+        <p><strong>AgendaEventos</strong> ordena <em>eventos</em> por <code>(instante, tipo, seq)</code> e decide
+        <strong>quando</strong> algo acontece.</p>
+        <p style="margin-bottom:0"><strong>FilaPrioridade</strong> ordena <em>pessoas</em> pela chave da política e decide
+        <strong>quem</strong> é chamado. São estruturas distintas — é a confusão mais comum na arguição.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= 4 · FLUXO ========================= -->
+<section class="slide" id="s4" aria-label="Slide 4: fluxo do eleitor">
+  <p class="olho">Fluxo</p>
+  <h2>Da chegada ao comprovante: sete estados, e a prioridade atua em um só.</h2>
+  <hr class="regua">
+  <div class="etapas" id="etapas">
+    <div class="etapa" data-et="0"><b>1 · Chegada</b><span>Entra na fila com uma chave</span></div>
+    <div class="etapa" data-et="1"><b>2 · Fila</b><span>Heap ordena por prioridade</span></div>
+    <div class="etapa" data-et="2"><b>3 · Chamada</b><span>Política escolhe o menor</span></div>
+    <div class="etapa" data-et="3"><b>4 · Identificação</b><span>Documento com foto</span></div>
+    <div class="etapa" data-et="4"><b>5 · Habilitação</b><span>Caderno + biometria</span></div>
+    <div class="etapa" data-et="5"><b>6 · Cabine</b><span>Vota — escolha não registrada</span></div>
+    <div class="etapa" data-et="6"><b>7 · Comprovante</b><span>Pertences e comprovante</span></div>
+  </div>
+  <div class="grade g-5-7">
+    <div>
+      <div class="cartao" id="et-cartao" aria-live="polite" style="min-height:190px">
+        <span class="k" id="et-k">Etapa 1 de 7</span>
+        <h3 id="et-t">Chegada — a chave é calculada aqui</h3>
+        <p id="et-p"></p>
+        <p class="nota" id="et-f"></p>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn" id="et-ant" type="button">◀ Etapa anterior</button>
+        <button class="btn amb" id="et-prox" type="button">Próxima etapa ▶</button>
+      </div>
+      <p class="nota" style="margin-top:9px">As setas ◀ ▶ do teclado continuam trocando de slide; estes botões andam só pelas etapas.</p>
+    </div>
+    <div>
+      <div class="cartao">
+        <span class="k">O ponto em que a prioridade age</span>
+        <pre class="cod"><span class="cm"># application/motor.py · _tentar_admitir()</span>
+<span class="kw">if</span> <span class="kw">not</span> secao.posto_identificacao.livre <span class="kw">or</span> len(fila) == <span class="st">0</span>:
+    <span class="kw">return</span> <span class="st">False</span>
+selecao = self.politica.selecionar(fila, eleitores, agora)
+...
+self._auditar(<span class="st">"SAIDA_FILA"</span>, justificativa, e, ...,
+              chave=list(entrada.chave), espera_min=...,
+              ordem_fila=[x.eleitor_id <span class="kw">for</span> x <span class="kw">in</span> fila.ordem_efetiva()[:<span class="st">30</span>]])</pre>
+        <p class="nota" style="margin-top:9px">A fila só é consultada quando o <strong>posto de identificação está livre</strong>.
+        Fora desse instante, a ordem da heap não importa.</p>
+      </div>
+      <div class="aviso" style="margin-top:12px">
+        <strong>Sem preempção.</strong> Ninguém é interrompido na cabine para dar lugar a quem tem preferência.
+        Isso violaria o sigilo e só deslocaria a espera.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= 5 · DEMONSTRAÇÃO ========================= -->
+<section class="slide" id="s5" aria-label="Slide 5: demonstração interativa">
+  <p class="olho">Demonstração</p>
+  <h2>Monte uma fila fictícia e veja a heap decidir.</h2>
+  <hr class="regua">
+  <div class="sim" id="sim">
+    <div class="sim-cab">
+      <b>Mesa receptora · Seção 0042 (fictícia)</b>
+      <span class="tagsim">Simulação</span>
+      <span class="mini">Réplica em JavaScript da classificação de <code style="background:none;border:0;color:#F2E9D5">domain/prioridade.py</code> — estado só na memória do navegador</span>
+    </div>
+    <div class="sim-corpo">
+      <div>
+        <div class="visor">
+          <div class="rot">Idade declarada</div>
+          <div class="val" id="visor-val">--</div>
+          <div class="msg" id="visor-msg">Digite a idade e escolha as condições. Depois, Confirmar.</div>
+        </div>
+        <div class="teclado" id="teclado">
+          <button type="button" data-d="1" aria-label="Dígito 1">1</button>
+          <button type="button" data-d="2" aria-label="Dígito 2">2</button>
+          <button type="button" data-d="3" aria-label="Dígito 3">3</button>
+          <button type="button" data-d="4" aria-label="Dígito 4">4</button>
+          <button type="button" data-d="5" aria-label="Dígito 5">5</button>
+          <button type="button" data-d="6" aria-label="Dígito 6">6</button>
+          <button type="button" data-d="7" aria-label="Dígito 7">7</button>
+          <button type="button" data-d="8" aria-label="Dígito 8">8</button>
+          <button type="button" data-d="9" aria-label="Dígito 9">9</button>
+          <button type="button" data-d="0" aria-label="Dígito 0">0</button>
+          <button type="button" class="corr" id="b-corr" aria-label="Corrigir último dígito">Corrigir</button>
+          <button type="button" class="conf" id="b-conf" aria-label="Confirmar e entrar na fila">Confirmar ✓</button>
+        </div>
+        <div class="chips" id="chips" role="group" aria-label="Condições de preferência declaradas">
+          <button type="button" class="chip" data-c="GESTANTE" aria-pressed="false">Gestante (XII)</button>
+          <button type="button" class="chip" data-c="DEFICIENCIA" aria-pressed="false">Deficiência (VII)</button>
+          <button type="button" class="chip" data-c="MOBILIDADE" aria-pressed="false">Mobilidade reduzida (VIII)</button>
+          <button type="button" class="chip" data-c="CRIANCA" aria-pressed="false">Criança de colo (XIV)</button>
+          <button type="button" class="chip" data-c="DOADOR" aria-pressed="false">Doador c/ comprovante (XV)</button>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn amb" id="b-chamar" type="button">Chamar próximo</button>
+          <button class="btn" id="b-reiniciar" type="button">Reiniciar demonstração</button>
+        </div>
+      </div>
+      <div>
+        <div class="grade g2" style="gap:14px">
+          <div>
+            <span class="k">Fila — ordem efetiva (<span id="n-fila">0</span>)</span>
+            <div class="fila-vis" id="fila-vis"><p class="nota" style="margin:0">Fila vazia. Confirme alguém no teclado.</p></div>
+            <span class="k" style="margin-top:11px">Array interno da heap</span>
+            <div class="heap-arr" id="heap-arr"></div>
+            <p class="nota">O array <strong>não</strong> é a ordem de atendimento: a heap só garante que cada pai
+            tem chave menor ou igual à dos filhos (índices 2i+1 e 2i+2).</p>
+          </div>
+          <div>
+            <span class="k">Última decisão</span>
+            <div class="aviso" id="decisao" aria-live="polite" style="min-height:76px">
+              <span class="nota">Nenhuma chamada ainda.</span>
+            </div>
+            <span class="k" style="margin-top:11px">Apuração demonstrativa — atendidos por classe</span>
+            <table class="apur">
+              <thead><tr><th>Classe</th><th style="text-align:right">Atendidos</th><th style="text-align:right">Espera máx.</th></tr></thead>
+              <tbody id="apur-body">
+                <tr><td>Mais de 80 anos</td><td class="n" data-ap="0">0</td><td class="n" data-ap="e0">—</td></tr>
+                <tr><td>Preferencial</td><td class="n" data-ap="1">0</td><td class="n" data-ap="e1">—</td></tr>
+                <tr><td>Doador(a) de sangue</td><td class="n" data-ap="2">0</td><td class="n" data-ap="e2">—</td></tr>
+                <tr><td>Comum</td><td class="n" data-ap="3">0</td><td class="n" data-ap="e3">—</td></tr>
+              </tbody>
+            </table>
+            <p class="nota">Totais calculados a partir das chamadas desta simulação. Nenhuma escolha de voto
+            existe aqui — a apuração é de <strong>atendimentos</strong>, não de votos.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="nota" style="margin-top:10px"><strong>Chave usada:</strong> <code>(classe, chegada, seq)</code> — classe 0 = mais de 80 anos (§ 3º);
+  1 = demais preferências dos incisos I–XIV; 2 = doadores com comprovante válido (§ 5º); 3 = sem preferência.
+  “Chegada” aqui é a ordem em que você confirmou cada pessoa.</p>
+</section>
+
+<!-- ========================= 6 · REGISTRO E AUDITORIA ========================= -->
+<section class="slide" id="s6" aria-label="Slide 6: registro e auditoria">
+  <p class="olho">Registro e apuração</p>
+  <h2>Cada chamada vira uma linha de SQL que não pode ser alterada em silêncio.</h2>
+  <hr class="regua">
+  <div class="grade g-5-7">
+    <div>
+      <div class="cartao">
+        <span class="k">O que é gravado</span>
+        <pre class="cod"><span class="cm">-- sql/schema.sql</span>
+<span class="kw">CREATE TABLE</span> evento_auditoria (
+  evento_id        <span class="kw">TEXT PRIMARY KEY</span>,  <span class="cm">-- execucao:seq</span>
+  seq              <span class="kw">INTEGER</span> <span class="kw">CHECK</span> (seq &gt; <span class="st">0</span>),
+  hora_simulada    <span class="kw">TEXT NOT NULL</span>,
+  eleitor_id       <span class="kw">TEXT</span>,               <span class="cm">-- E-0020 (fictício)</span>
+  tipo             <span class="kw">TEXT NOT NULL</span>,      <span class="cm">-- SAIDA_FILA, FIM_VOTACAO…</span>
+  justificativa    <span class="kw">TEXT NOT NULL</span>,
+  dados_json       <span class="kw">TEXT NOT NULL</span>,      <span class="cm">-- chave, espera, ordem da fila</span>
+  hash_anterior    <span class="kw">TEXT NOT NULL</span>,
+  hash             <span class="kw">TEXT NOT NULL</span>,
+  <span class="kw">UNIQUE</span> (execucao_id, seq));</pre>
+      </div>
+      <div class="cartao" style="margin-top:13px">
+        <span class="k">Garantias — e o limite</span>
+        <ul class="lista">
+          <li><strong>Transação por lote:</strong> <code>BEGIN IMMEDIATE</code> + <code>ROLLBACK</code>. Falhou no meio, nada entra.</li>
+          <li><strong>Só consultas parametrizadas</strong> (<code>?</code>), nunca concatenação.</li>
+          <li><strong>Hash encadeado</strong> SHA-256: detecta alteração ou remoção de um registro.</li>
+          <li class="nota" style="color:var(--vinho)"><strong>Limite assumido:</strong> sozinho, o hash não impede
+          quem controla o banco de reescrever tudo e recalcular. Seria preciso ancorar o último hash fora do sistema.</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <figure>
+        <img class="foto" src="media/ui-visao4-auditoria.png" alt="Tela de auditoria do aplicativo: tabela de eventos SAIDA_FILA, INICIO_HABILITACAO e FIM_VOTACAO; mensagem verde 'Cadeia de hash: 89 registros íntegros' e 'Importação em banco vazio: OK — execucao 1/1, eleitor 23/23, evento_auditoria 89/89; violações de FK: 0'.">
+        <figcaption>Captura da aplicação em <strong>30/11/2026</strong>, após 9 cliques em <em>Próxima chamada</em>
+        no cenário <code>demo_7min</code>/seed <code>2026</code>. Os dois resultados verdes foram produzidos pelos
+        botões <em>Verificar cadeia de hash</em> e <em>Validar importação</em>.</figcaption>
+      </figure>
+      <div class="grade g3" style="margin-top:13px">
+        <div class="cartao"><span class="k">Exportação</span><div class="num">540</div>
+          <p class="nota">eventos em <code>sql/logs.sql</code>, gerados por <code>scripts/gerar_exemplos.py</code></p></div>
+        <div class="cartao"><span class="k">Reimportação</span><div class="num">0</div>
+          <p class="nota">violações de chave estrangeira; 1/1 execução, 58/58 eleitores, 540/540 eventos idênticos</p></div>
+        <div class="cartao"><span class="k">Dados de voto</span><div class="num">0</div>
+          <p class="nota">nenhum campo de escolha existe no esquema; há teste dedicado para isso</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= 7 · STARVATION ========================= -->
+<section class="slide" id="s7" aria-label="Slide 7: starvation e comparação de políticas">
+  <p class="olho">O resultado medido</p>
+  <h2>A regra legal é justa com quem tem preferência — e dura com quem não tem.</h2>
+  <hr class="regua">
+  <div class="grade g-7-5">
+    <div>
+      <table class="tab">
+        <caption class="nota" style="text-align:left;margin-bottom:7px">
+          Cenário <code>demo_7min</code>, seed <code>2026</code>, <strong>mesma carga</strong> nas quatro variantes
+          (56 pessoas). Espera em minutos. Execução de 30/11/2026 via <code>python scripts/gerar_exemplos.py</code>.</caption>
+        <thead><tr><th>Variante</th><th style="text-align:right">Comum máx.</th><th style="text-align:right">Pref. máx.</th>
+          <th style="text-align:right">Doador máx.</th><th style="text-align:right">80+ máx.</th></tr></thead>
+        <tbody>
+          <tr class="destaque"><td>Regras eleitorais <span class="sel ok">real</span></td>
+            <td class="n">109,3</td><td class="n">47,6</td><td class="n">98,9</td><td class="n">2,3</td></tr>
+          <tr><td>+ mitigação operacional <span class="sel ok">real</span></td>
+            <td class="n">98,8</td><td class="n">37,1</td><td class="n">88,4</td><td class="n">2,3</td></tr>
+          <tr><td>LAB: aging (15 min) <span class="sel neg">laboratório</span></td>
+            <td class="n">84,7</td><td class="n">85,6</td><td class="n">66,1</td><td class="n">2,3</td></tr>
+          <tr><td>LAB: cotas (k=3) <span class="sel neg">laboratório</span></td>
+            <td class="n">104,0</td><td class="n">65,0</td><td class="n">117,1</td><td class="n">2,3</td></tr>
+        </tbody>
+      </table>
+      <div class="aviso lab" style="margin-top:14px">
+        <strong>Aging e cotas não são procedimento eleitoral.</strong> São hipóteses de laboratório para discutir
+        <em>fairness</em>. A interface marca em laranja e escreve “sem validade eleitoral” sempre que estão ativas.
+        O trade-off aparece no número: o aging derruba a espera do grupo comum de 109,3 para 84,7 min,
+        <strong>mas piora a dos preferenciais de 47,6 para 85,6</strong>.
+      </div>
+    </div>
+    <div>
+      <div class="cartao">
+        <span class="k">Por que o número é honesto</span>
+        <h3>Quem ainda espera entra na conta</h3>
+        <p>As estatísticas incluem quem <em>ainda não foi chamado</em>, usando a espera observada até agora —
+        um limite inferior da espera real.</p>
+        <p style="margin-bottom:0">Excluir essas pessoas deixaria os números artificialmente bons
+        <strong>justamente quando há starvation</strong>.</p>
+        <p class="nota"><code>application/metricas.py</code></p>
+      </div>
+      <div class="cartao" style="margin-top:13px">
+        <span class="k">SLA acadêmico adotado</span>
+        <ul class="lista">
+          <li>Preferenciais: <strong>15 min</strong></li>
+          <li>Sem preferência: <strong>30 min</strong></li>
+          <li>Alerta de starvation: <strong>45 min</strong></li>
+        </ul>
+        <p class="nota" style="margin-top:8px">Metas definidas pelo grupo em <code>application/config.py</code>.
+        <strong>Não são metas oficiais da Justiça Eleitoral.</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= 8 · TESTES ========================= -->
+<section class="slide" id="s8" aria-label="Slide 8: testes e evidências">
+  <p class="olho">Evidências</p>
+  <h2>A explicação na tela não é um texto solto: ela bate com o registro SQL.</h2>
+  <hr class="regua">
+  <div class="grade g-5-7">
+    <div>
+      <div class="cartao">
+        <span class="k">Suíte executada em 30/11/2026</span>
+        <pre class="cod">&gt; python -m pytest -q
+..............................................
+134 passed in 16.05s</pre>
+        <table class="tab" style="margin-top:12px">
+          <thead><tr><th>Arquivo</th><th style="text-align:right">Testes</th><th>Foco</th></tr></thead>
+          <tbody>
+            <tr><td><code>test_motor.py</code></td><td class="n">58</td><td>invariantes, retorno com documento, determinismo</td></tr>
+            <tr><td><code>test_prioridade.py</code></td><td class="n">27</td><td>limites etários literais, doadores, incisos</td></tr>
+            <tr><td><code>test_interface.py</code></td><td class="n">15</td><td>as 4 visões, reruns não duplicam eventos</td></tr>
+            <tr><td><code>test_coerencia.py</code></td><td class="n">10</td><td>cena = ordem efetiva da heap</td></tr>
+            <tr><td><code>test_fila_politicas.py</code></td><td class="n">9</td><td>heap, aging, cotas</td></tr>
+            <tr><td><code>test_explicacao.py</code></td><td class="n">8</td><td>explicação = registro <code>SAIDA_FILA</code></td></tr>
+            <tr><td><code>test_auditoria.py</code></td><td class="n">7</td><td>rollback, hash, logs sem voto</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <figure>
+        <img class="foto" src="media/ui-visao2-ao-vivo.png" alt="Tela do simulador às 08:22:47 com 14 pessoas na fila. Cartão à esquerda: 'Iara (E-0020) foi chamado(a)' explicando que ela chegou depois de Pietra e mais 10 pessoas, mas tem mais de 80 anos. Cartão à direita anuncia o próximo, Kaíque (E-0010).">
+        <figcaption>Mesmo estado descrito no roteiro de ensaio: <strong>9º clique</strong> em <em>Próxima chamada</em>,
+        08:22, Iara (E-0020) passa à frente por ter mais de 80 anos (§ 3º). Reproduzido em 30/11/2026 —
+        mesma seed, mesmo resultado. Zero erros no console do navegador.</figcaption>
+      </figure>
+      <div class="grade g2" style="margin-top:13px">
+        <div class="cartao"><span class="k">Determinismo</span>
+          <p style="margin:0">Mesma seed ⇒ mesmo log, verificado em <strong>7 cenários</strong>.
+          A velocidade da animação não altera o resultado (testada em 4 tamanhos de passo).</p></div>
+        <div class="cartao"><span class="k">Contraste</span>
+          <p style="margin:0">Pares de cor da interface calculados para <strong>WCAG 2.2 AA</strong>:
+          ≥ 4,5:1 em texto e ≥ 3:1 em bordas.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= 9 · LIMITES ========================= -->
+<section class="slide" id="s9" aria-label="Slide 9: dificuldades, limitações e próximos passos">
+  <p class="olho">Limites e próximos passos</p>
+  <h2>O que travou, o que ficou de fora e o que ainda precisa ser confirmado.</h2>
+  <hr class="regua">
+  <div class="grade g3">
+    <div class="cartao">
+      <span class="k">Dificuldades enfrentadas</span>
+      <ul class="lista">
+        <li><strong>Aging quebra a heap.</strong> Chave que depende do tempo não reorganiza sozinha: foi preciso
+        <code>reconstruir</code> + <code>heapify</code> antes de cada seleção, a O(n).</li>
+        <li><strong>Reruns do Streamlit</strong> duplicavam eventos e registros; resolvido com estado de sessão
+        e <code>UNIQUE(execucao_id, seq)</code>.</li>
+        <li><strong>Hot reload</strong> quebra sessões antigas, porque os objetos guardados usam classes do módulo anterior.</li>
+        <li><strong>Leitura literal da norma:</strong> “mais de 80 anos” exclui quem faz 80 anos no dia. A alternativa
+        está registrada como ponto de discussão.</li>
+      </ul>
+    </div>
+    <div class="cartao">
+      <span class="k">Limitações assumidas</span>
+      <ul class="lista">
+        <li><span class="sel neg">não é oficial</span> Simulação acadêmica. Nenhum voto, CPF, título ou biometria.</li>
+        <li><span class="sel sim">simulação</span> O teclado do slide anterior é uma réplica em JavaScript
+        feita para esta apresentação. O motor real é Python.</li>
+        <li><span class="sel neg">limite</span> O hash encadeado não resiste a quem controla todo o banco.</li>
+        <li><span class="sel neg">limite</span> A projeção da fila considera o instante atual, sem novas chegadas.
+        Não é promessa da ordem futura.</li>
+        <li><span class="sel sim">não testado</span> Leitor de tela (NVDA) no canvas e navegação só por teclado
+        em todos os controles do Streamlit dependem de validação manual.</li>
+      </ul>
+    </div>
+    <div class="cartao">
+      <span class="k">Próximos passos</span>
+      <ul class="lista">
+        <li><span class="sel fut">futuro</span> Ancorar o último hash fora do sistema, para fechar o limite da auditoria.</li>
+        <li><span class="sel fut">futuro</span> Mais de uma urna por seção — hoje a seção tem exatamente uma.</li>
+        <li><span class="sel fut">futuro</span> Validação com leitor de tela e varredura só por teclado.</li>
+        <li><span class="sel fut">futuro</span> Calibrar as durações de atendimento com dados observados,
+        em vez das estimativas do cenário.</li>
+      </ul>
+      <p class="nota" style="margin-top:10px">Repositório no GitHub, branch <code>main</code>, com contribuições
+      distribuídas por área entre os cinco integrantes.</p>
+    </div>
+  </div>
+  <div class="aviso" style="margin-top:18px">
+    <strong>Em uma frase:</strong> a heap responde <em>quem vai primeiro</em> em O(log n); as métricas mostram
+    <em>quanto custa</em> essa escolha; e a auditoria em SQL permite <em>conferir</em> as duas coisas —
+    sem que o voto de ninguém chegue perto do sistema.
+  </div>
+</section>
+
+</main>
+
+<!-- ========================= SUMÁRIO ========================= -->
+<div class="sumario" id="sumario" role="dialog" aria-modal="true" aria-label="Sumário dos slides">
+  <p class="olho">Sumário</p>
+  <h2>SEÇÃO 8-BIT · 9 slides</h2>
+  <ol id="sumario-lista"></ol>
+  <button class="btn" id="fechar-sumario" type="button" style="margin-top:22px">Fechar (Esc)</button>
+</div>
+
+<div class="dica" id="dica">← → navega · S sumário · F tela cheia</div>
+
+<nav class="barra" aria-label="Controles da apresentação">
+  <button class="btn" id="b-sumario" type="button" aria-haspopup="dialog">☰ <span class="rotulo-btn">Sumário</span></button>
+  <button class="btn" id="b-ant" type="button">◀ <span class="rotulo-btn">Anterior</span></button>
+  <button class="btn" id="b-prox" type="button"><span class="rotulo-btn">Próximo</span> ▶</button>
+  <button class="btn" id="b-tela" type="button">⛶ <span class="rotulo-btn">Tela cheia</span></button>
+  <span class="contador" id="contador" aria-live="polite">01 / 09</span>
+</nav>
+
+<script>
+"use strict";
+/* ============================================================ NAVEGAÇÃO */
+const slides = Array.from(document.querySelectorAll(".slide"));
+const total = slides.length;
+let atual = 0;
+
+const el = (id) => document.getElementById(id);
+const contador = el("contador"), progresso = el("progresso"), sumario = el("sumario");
+
+const TITULOS = ["Capa","Objetivo e requisitos","Componentes e arquitetura","Fluxo do eleitor",
+  "Demonstração interativa","Registro e auditoria","Starvation: o resultado medido",
+  "Testes e evidências","Limites e próximos passos"];
+
+function ir(n){
+  n = Math.max(0, Math.min(total - 1, n));
+  if (n === atual && slides[n].classList.contains("on")) return;
+  slides[atual].classList.remove("on");
+  atual = n;
+  const s = slides[atual];
+  s.classList.add("on");
+  s.scrollTop = 0;
+  contador.textContent = String(atual + 1).padStart(2,"0") + " / " + String(total).padStart(2,"0");
+  progresso.style.width = ((atual + 1) / total * 100) + "%";
+  el("b-ant").disabled = atual === 0;
+  el("b-prox").disabled = atual === total - 1;
+  if (location.hash !== "#" + s.id) history.replaceState(null, "", "#" + s.id);
+}
+
+el("b-ant").addEventListener("click", () => ir(atual - 1));
+el("b-prox").addEventListener("click", () => ir(atual + 1));
+
+el("b-tela").addEventListener("click", () => {
+  if (!document.fullscreenEnabled) return;
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(() => {});
+});
+if (!document.fullscreenEnabled) el("b-tela").style.display = "none";
+
+/* sumário */
+const lista = el("sumario-lista");
+TITULOS.forEach((t, i) => {
+  const li = document.createElement("li");
+  const b = document.createElement("button");
+  b.type = "button";
+  b.innerHTML = "<b>" + String(i + 1).padStart(2,"0") + "</b><span></span>";
+  b.querySelector("span").textContent = t;
+  b.addEventListener("click", () => { fecharSumario(); ir(i); });
+  li.appendChild(b); lista.appendChild(li);
+});
+function abrirSumario(){ sumario.classList.add("on"); lista.querySelector("button").focus(); }
+function fecharSumario(){ sumario.classList.remove("on"); el("b-sumario").focus(); }
+el("b-sumario").addEventListener("click", abrirSumario);
+el("fechar-sumario").addEventListener("click", fecharSumario);
+
+/* teclado global — não interfere com o painel de simulação nem com campos */
+const ZONA_PROTEGIDA = "#sim, .teclado, .chips";
+function focoProtegido(){
+  const a = document.activeElement;
+  if (!a || a === document.body) return false;
+  if (a.closest && a.closest(ZONA_PROTEGIDA)) return true;
+  const tag = a.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || a.isContentEditable;
+}
+document.addEventListener("keydown", (ev) => {
+  if (ev.ctrlKey || ev.altKey || ev.metaKey) return;
+  if (sumario.classList.contains("on")) {
+    if (ev.key === "Escape") { ev.preventDefault(); fecharSumario(); }
+    return;
+  }
+  if (ev.key === "Escape" && document.fullscreenElement) return;
+  if (focoProtegido()) {
+    // dentro da simulação, só Escape devolve o foco à navegação
+    if (ev.key === "Escape") { ev.preventDefault(); el("b-prox").focus(); }
+    return;
+  }
+  switch (ev.key) {
+    case "ArrowRight": case "PageDown": case " ": ev.preventDefault(); ir(atual + 1); break;
+    case "ArrowLeft":  case "PageUp":            ev.preventDefault(); ir(atual - 1); break;
+    case "Home": ev.preventDefault(); ir(0); break;
+    case "End":  ev.preventDefault(); ir(total - 1); break;
+    case "s": case "S": ev.preventDefault(); abrirSumario(); break;
+    case "f": case "F": ev.preventDefault(); el("b-tela").click(); break;
+  }
+});
+
+/* esconde a dica após alguns segundos */
+setTimeout(() => { const d = el("dica"); if (d) d.style.opacity = "0"; }, 6000);
+
+/* abre pelo hash, se houver */
+(function(){
+  const i = slides.findIndex(s => "#" + s.id === location.hash);
+  ir(i >= 0 ? i : 0);
+})();
+
+/* ============================================================ DIAGRAMA (slide 3) */
+const NOS = {
+  ui: { k:"Camada de apresentação", t:"Interface Streamlit", f:"secao8bit/ui/ · app.py",
+        p:"Quatro visões didáticas e os controles (Iniciar, Próxima chamada, Recomeçar demo). <strong>Não contém regra de decisão</strong>: só lê o estado do motor e manda comandos.",
+        ar:["ui-motor","cena-ui"] },
+  motor:{ k:"Coordenação", t:"MotorSimulacao", f:"application/motor.py",
+        p:"Laço de <strong>eventos discretos</strong>: retira o próximo evento da agenda, move o relógio, aplica a mudança e grava a auditoria. É quem pergunta à política quem deve ser chamado — mas não escolhe.",
+        ar:["ui-motor","motor-dom","motor-ag","motor-aud","motor-cena"] },
+  dominio:{ k:"Onde a decisão mora", t:"Domínio", f:"domain/fila.py · politicas.py · prioridade.py",
+        p:"<strong>FilaPrioridade</strong> (heap binária mínima) + <strong>PoliticaAtendimento</strong> (a chave) + <strong>PerfilPrioridade</strong> (classificação pelo art. 129). Inserir e extrair em O(log n).",
+        ar:["motor-dom"] },
+  agenda:{ k:"A outra heap", t:"AgendaEventos", f:"application/eventos.py",
+        p:"Ordena <strong>eventos</strong> por <code>(instante, tipo, seq)</code>: decide <strong>quando</strong> algo acontece. A fila decide <strong>quem</strong>. Confundir as duas é o erro clássico.",
+        ar:["motor-ag"] },
+  auditoria:{ k:"Prova", t:"RepositorioAuditoria", f:"infrastructure/repositorio_sqlite.py",
+        p:"Grava cada lote numa <strong>única transação</strong> (<code>BEGIN IMMEDIATE</code> / <code>ROLLBACK</code>), só com consultas parametrizadas, e encadeia os registros por SHA-256.",
+        ar:["motor-aud","aud-sqlite"] },
+  sqlite:{ k:"Persistência", t:"SQLite", f:"sql/schema.sql · sql/logs.sql",
+        p:"Três tabelas: <code>execucao</code>, <code>eleitor</code> e <code>evento_auditoria</code>, com chaves estrangeiras ligadas. O <code>logs.sql</code> exportado reimporta idêntico num banco vazio.",
+        ar:["aud-sqlite"] },
+  cena:{ k:"Só apresentação", t:"Cena 8-bit (Canvas)", f:"assets/cena8bit/cena.js",
+        p:"Recebe o estado pronto e desenha. <strong>Não altera chaves, cotas, auditoria nem rastreamento</strong> — há teste de coerência verificando que a cena mostra exatamente a ordem efetiva da heap.",
+        ar:["motor-cena","cena-ui"] }
+};
+const nosSvg = Array.from(document.querySelectorAll(".nó"));
+const arestas = Array.from(document.querySelectorAll(".aresta"));
+function mostrarNo(id){
+  const d = NOS[id]; if (!d) return;
+  nosSvg.forEach(n => n.classList.toggle("ativo", n.dataset.no === id));
+  arestas.forEach(a => {
+    const on = d.ar.includes(a.dataset.ar);
+    a.classList.toggle("on", on);
+    a.classList.toggle("off", !on);
+  });
+  el("no-k").textContent = d.k;
+  el("no-t").textContent = d.t;
+  el("no-p").innerHTML = d.p;
+  el("no-f").innerHTML = "<code>" + d.f + "</code>";
+}
+nosSvg.forEach(n => {
+  n.addEventListener("click", () => mostrarNo(n.dataset.no));
+  n.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ev.stopPropagation(); mostrarNo(n.dataset.no); }
+  });
+});
+
+/* ============================================================ FLUXO (slide 4) */
+const ETAPAS = [
+  { t:"Chegada — a chave é calculada aqui",
+    p:"A pessoa é classificada pelo art. 129 e entra na heap com a chave <code>(classe, chegada, seq)</code>. O evento <code>ENTRADA_FILA</code> é gravado com o fundamento legal por extenso.",
+    f:"domain/prioridade.py · motor._ev_chegada" },
+  { t:"Fila — a heap mantém a invariante",
+    p:"Cada pai tem chave menor ou igual à dos filhos. Inserir custa O(log n). O array interno <strong>não</strong> é a ordem de atendimento.",
+    f:"domain/fila.py · FilaPrioridade.inserir" },
+  { t:"Chamada — só quando o posto está livre",
+    p:"A política extrai o menor da heap e devolve a justificativa. Registra-se <code>SAIDA_FILA</code> com a chave, a espera e quem foi ultrapassado.",
+    f:"domain/politicas.py · PoliticaEleitoral.selecionar" },
+  { t:"Identificação — documento com foto",
+    p:"Sem documento aceito (art. 131), a pessoa sai para buscá-lo e <strong>reentra na fila no fim do grupo</strong> ao voltar. Fora do cadastro da seção, é encaminhada ao cartório.",
+    f:"motor._ev_fim_identificacao · _sair_buscar_documento" },
+  { t:"Habilitação — Caderno e biometria",
+    p:"Biometria não reconhecida permite até 4 tentativas e conferência do ano de nascimento (art. 133, §§ 2º–3º; art. 135). Aqui a urna já está reservada.",
+    f:"motor._tentar_urna · _ev_fim_habilitacao" },
+  { t:"Cabine — o sistema não olha",
+    p:"Conta-se o tempo e incrementa-se <code>votos_registrados</code>. A justificativa gravada é literal: <em>“Votação concluída; apenas o fato é registrado, nunca a escolha.”</em>",
+    f:"motor._ev_fim_votacao" },
+  { t:"Comprovante — e a espera entra na métrica",
+    p:"Pertences devolvidos e comprovante entregue (art. 133, IX). O registro <code>SAIDA</code> fecha o tempo total no sistema.",
+    f:"motor._ev_fim_comprovante · application/metricas.py" }
+];
+let etapa = 0;
+const etapasEl = Array.from(document.querySelectorAll(".etapa"));
+function mostrarEtapa(i){
+  etapa = Math.max(0, Math.min(ETAPAS.length - 1, i));
+  etapasEl.forEach((e, k) => {
+    e.classList.toggle("ativa", k === etapa);
+    e.classList.toggle("feita", k < etapa);
+  });
+  const d = ETAPAS[etapa];
+  el("et-k").textContent = "Etapa " + (etapa + 1) + " de " + ETAPAS.length;
+  el("et-t").textContent = d.t;
+  el("et-p").innerHTML = d.p;
+  el("et-f").innerHTML = "<code>" + d.f + "</code>";
+  el("et-ant").disabled = etapa === 0;
+  el("et-prox").disabled = etapa === ETAPAS.length - 1;
+}
+el("et-ant").addEventListener("click", () => mostrarEtapa(etapa - 1));
+el("et-prox").addEventListener("click", () => mostrarEtapa(etapa + 1));
+etapasEl.forEach(e => e.addEventListener("click", () => mostrarEtapa(Number(e.dataset.et))));
+mostrarEtapa(0);
+
+/* ============================================================ SIMULAÇÃO (slide 5) */
+/* Réplica fiel da classificação de domain/prioridade.py:
+   classe 0 = mais de 80 anos (§3º) · 1 = incisos I–XIV · 2 = doador com comprovante (§5º) · 3 = comum
+   Heap binária mínima com a mesma chave (classe, chegada, seq). Estado só em memória. */
+const CLASSES = [
+  { n:"Mais de 80 anos", icone:"80+" },
+  { n:"Preferencial",    icone:"P"   },
+  { n:"Doador(a)",       icone:"D"   },
+  { n:"Comum",           icone:"—"   }
+];
+const CONDICOES = {
+  GESTANTE:{ r:"gestante", i:"XII" }, DEFICIENCIA:{ r:"pessoa com deficiência", i:"VII" },
+  MOBILIDADE:{ r:"pessoa com mobilidade reduzida", i:"VIII" }, CRIANCA:{ r:"pessoa com criança de colo", i:"XIV" },
+  DOADOR:{ r:"doador(a) com comprovante válido", i:"XV" }
+};
+
+class Heap {
+  constructor(){ this.a = []; }
+  get tamanho(){ return this.a.length; }
+  _menor(x, y){
+    for (let i = 0; i < x.chave.length; i++){
+      if (x.chave[i] !== y.chave[i]) return x.chave[i] < y.chave[i];
+    }
+    return false;
+  }
+  inserir(e){
+    this.a.push(e);
+    let i = this.a.length - 1;
+    while (i > 0){
+      const p = (i - 1) >> 1;
+      if (!this._menor(this.a[i], this.a[p])) break;
+      [this.a[i], this.a[p]] = [this.a[p], this.a[i]];
+      i = p;
+    }
+  }
+  extrair(){
+    if (!this.a.length) return null;
+    const topo = this.a[0], ultimo = this.a.pop();
+    if (this.a.length){
+      this.a[0] = ultimo;
+      let i = 0;
+      for (;;){
+        const e = 2*i + 1, d = 2*i + 2;
+        let m = i;
+        if (e < this.a.length && this._menor(this.a[e], this.a[m])) m = e;
+        if (d < this.a.length && this._menor(this.a[d], this.a[m])) m = d;
+        if (m === i) break;
+        [this.a[i], this.a[m]] = [this.a[m], this.a[i]];
+        i = m;
+      }
+    }
+    return topo;
+  }
+  ordemEfetiva(){ return this.a.slice().sort((x, y) => this._menor(x, y) ? -1 : (this._menor(y, x) ? 1 : 0)); }
+}
+
+const sim = {
+  heap: new Heap(), digitos: "", condicoes: new Set(), seq: 0, relogio: 480,
+  atendidos: [0,0,0,0], esperaMax: [null,null,null,null]
+};
+
+function classificar(idade, cond){
+  const fundamentos = [];
+  let classe = 3;
+  if (idade > 80){ classe = 0; fundamentos.push("mais de 80 anos (" + idade + " anos) — art. 129, § 3º"); }
+  else if (idade >= 60){ classe = 1; fundamentos.push("60 anos ou mais (" + idade + " anos) — art. 129, § 2º, VI"); }
+  cond.forEach(c => {
+    const d = CONDICOES[c];
+    if (c === "DOADOR"){ classe = Math.min(classe, 2); }
+    else { classe = Math.min(classe, 1); }
+    fundamentos.push(d.r + " — art. 129, § 2º, " + d.i);
+  });
+  if (!fundamentos.length) fundamentos.push("sem preferência: ordem de chegada");
+  return { classe, fundamentos };
+}
+
+const hhmm = (m) => String(Math.floor(m / 60)).padStart(2,"0") + ":" + String(m % 60).padStart(2,"0");
+
+function atualizarVisor(msg){
+  el("visor-val").textContent = sim.digitos === "" ? "--" : sim.digitos;
+  if (msg !== undefined) el("visor-msg").textContent = msg;
+}
+
+function desenharFila(){
+  const vis = el("fila-vis"), arr = el("heap-arr");
+  const ordem = sim.heap.ordemEfetiva();
+  el("n-fila").textContent = String(ordem.length);
+  vis.innerHTML = "";
+  if (!ordem.length){
+    vis.innerHTML = '<p class="nota" style="margin:0">Fila vazia. Confirme alguém no teclado.</p>';
+  } else {
+    ordem.forEach((e, i) => {
+      const d = document.createElement("div");
+      d.className = "pess c" + e.classe + (i === 0 ? " topo" : "");
+      d.innerHTML = '<span class="id"></span><span class="cl"></span><span class="hr"></span>';
+      d.querySelector(".id").textContent = e.id;
+      d.querySelector(".cl").textContent = CLASSES[e.classe].icone;
+      d.querySelector(".hr").textContent = hhmm(e.chegada);
+      vis.appendChild(d);
+    });
+  }
+  arr.innerHTML = "";
+  sim.heap.a.forEach((e, i) => {
+    const c = document.createElement("div");
+    c.className = "cel";
+    c.innerHTML = '<div class="i"></div><div class="v"></div>';
+    c.querySelector(".i").textContent = "[" + i + "]";
+    c.querySelector(".v").textContent = e.id + " " + e.classe;
+    arr.appendChild(c);
+  });
+}
+
+function atualizarApuracao(){
+  for (let c = 0; c < 4; c++){
+    document.querySelector('[data-ap="' + c + '"]').textContent = String(sim.atendidos[c]);
+    const e = sim.esperaMax[c];
+    document.querySelector('[data-ap="e' + c + '"]').textContent = e === null ? "—" : e + " min";
+  }
+}
+
+function confirmar(){
+  if (sim.digitos === ""){ atualizarVisor("Digite a idade antes de confirmar."); return; }
+  const idade = parseInt(sim.digitos, 10);
+  if (!(idade >= 16 && idade <= 120)){
+    atualizarVisor("Idade fora da faixa aceita nesta simulação (16 a 120). Use Corrigir.");
+    return;
+  }
+  const { classe, fundamentos } = classificar(idade, sim.condicoes);
+  sim.seq += 1;
+  sim.relogio += 1 + Math.floor(sim.seq % 3);
+  const e = {
+    id: "E-" + String(sim.seq).padStart(4,"0"),
+    classe, idade, chegada: sim.relogio, seq: sim.seq, fundamentos,
+    chave: [classe, sim.relogio, sim.seq]
+  };
+  sim.heap.inserir(e);
+  sim.digitos = "";
+  sim.condicoes.clear();
+  document.querySelectorAll("#chips .chip").forEach(c => c.setAttribute("aria-pressed","false"));
+  atualizarVisor(e.id + " entrou na fila às " + hhmm(e.chegada) + " — " + CLASSES[classe].n + ". " + fundamentos[0] + ".");
+  desenharFila();
+}
+
+function chamarProximo(){
+  if (!sim.heap.tamanho){
+    el("decisao").innerHTML = '<span class="nota">Fila vazia: não há ninguém para chamar.</span>';
+    atualizarVisor("Fila vazia.");
+    return;
+  }
+  sim.relogio += 2;
+  const ordemAntes = sim.heap.ordemEfetiva();
+  const e = sim.heap.extrair();
+  const espera = sim.relogio - e.chegada;
+  const ultrapassados = ordemAntes.filter(o => o.seq !== e.seq && o.chegada < e.chegada);
+
+  sim.atendidos[e.classe] += 1;
+  if (sim.esperaMax[e.classe] === null || espera > sim.esperaMax[e.classe]) sim.esperaMax[e.classe] = espera;
+
+  let txt = "<strong>" + hhmm(sim.relogio) + " · " + e.id + " foi chamado(a)</strong><br>" +
+            "Chave <code>(" + e.chave.join(", ") + ")</code> — " + CLASSES[e.classe].n +
+            ", esperou " + espera + " min.";
+  if (ultrapassados.length){
+    txt += "<br><strong>Passou à frente</strong> de " + ultrapassados.length + " pessoa(s) que chegaram antes (" +
+           ultrapassados.slice(0,4).map(o => o.id).join(", ") +
+           (ultrapassados.length > 4 ? "…" : "") + "), porque " + e.fundamentos[0] + ".";
+  } else {
+    txt += "<br>Ninguém que chegou antes continuava esperando.";
+  }
+  const seguinte = sim.heap.ordemEfetiva()[0];
+  txt += '<div class="nota" style="margin-top:6px">' +
+         (seguinte ? "Próximo seria " + seguinte.id + " (" + CLASSES[seguinte.classe].n + ")."
+                   : "A fila ficou vazia.") + "</div>";
+  el("decisao").innerHTML = txt;
+  atualizarVisor(e.id + " chamado(a).");
+  desenharFila();
+  atualizarApuracao();
+}
+
+function reiniciar(){
+  sim.heap = new Heap(); sim.digitos = ""; sim.condicoes.clear();
+  sim.seq = 0; sim.relogio = 480; sim.atendidos = [0,0,0,0]; sim.esperaMax = [null,null,null,null];
+  document.querySelectorAll("#chips .chip").forEach(c => c.setAttribute("aria-pressed","false"));
+  el("decisao").innerHTML = '<span class="nota">Nenhuma chamada ainda.</span>';
+  atualizarVisor("Demonstração reiniciada. Digite a idade e escolha as condições.");
+  desenharFila();
+  atualizarApuracao();
+}
+
+document.querySelectorAll("#teclado [data-d]").forEach(b => {
+  b.addEventListener("click", () => {
+    if (sim.digitos.length >= 3) { atualizarVisor("Máximo de 3 dígitos. Use Corrigir."); return; }
+    sim.digitos += b.dataset.d;
+    atualizarVisor("Idade: " + sim.digitos + ". Escolha as condições e aperte Confirmar.");
+  });
+});
+el("b-corr").addEventListener("click", () => {
+  sim.digitos = sim.digitos.slice(0, -1);
+  atualizarVisor(sim.digitos === "" ? "Visor limpo." : "Idade: " + sim.digitos + ".");
+});
+el("b-conf").addEventListener("click", confirmar);
+el("b-chamar").addEventListener("click", chamarProximo);
+el("b-reiniciar").addEventListener("click", reiniciar);
+document.querySelectorAll("#chips .chip").forEach(c => {
+  c.addEventListener("click", () => {
+    const k = c.dataset.c;
+    const ligado = c.getAttribute("aria-pressed") === "true";
+    c.setAttribute("aria-pressed", ligado ? "false" : "true");
+    if (ligado) sim.condicoes.delete(k); else sim.condicoes.add(k);
+  });
+});
+
+/* estado inicial da demonstração: três pessoas, para o slide nunca abrir vazio */
+(function semear(){
+  [[34, []], [82, []], [28, ["GESTANTE"]]].forEach(([idade, cond]) => {
+    sim.digitos = String(idade);
+    cond.forEach(c => sim.condicoes.add(c));
+    confirmar();
+  });
+  atualizarVisor("Três pessoas de exemplo já estão na fila. Aperte Chamar próximo — ou monte a sua.");
+  atualizarApuracao();
+})();
+
+/* mostra o primeiro componente do diagrama, para o slide 3 não abrir "frio" */
+mostrarNo("dominio");
+</script>
+</body>
+</html>
