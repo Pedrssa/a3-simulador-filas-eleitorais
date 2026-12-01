@@ -138,7 +138,9 @@ essa pergunta — os dois devem saber a resposta.
 ## Perguntas prováveis por área
 
 Todas as perguntas abaixo vêm da seção 4 de [`docs/roteiro_apresentacao.md`](roteiro_apresentacao.md);
-as respostas são as "Respostas-chave" que o mesmo roteiro já documenta. Nada aqui é conteúdo novo.
+as respostas são as "Respostas-chave" que o mesmo roteiro já documenta. Nada aqui é conteúdo novo —
+**com uma exceção declarada: a Área 4**, para a qual o roteiro não tem respostas-chave e as respostas
+foram escritas a partir do código, com a indicação de arquivo e teste em cada item.
 
 ### Área 1 — Regras e classificação (Luis Eduardo)
 
@@ -186,12 +188,92 @@ Respostas-chave do roteiro:
 - Por que a boca de urna não para a urna?
 - O que acontece com a fila no encerramento?
 
-O roteiro canônico não traz "respostas-chave" prontas para esta área. O material disponível é a
-própria demonstração: 2º clique (boca de urna e polícia acionada), 10º clique (discussão na fila,
-polícia requisitada à porta) e 15º clique (falha de urna programada, com a indisponibilidade
-aparecendo em *Resultados → Métricas e SLA*). **Quem assumir esta área precisa preparar as respostas
-a partir do código** (`motor.py` incidentes, `domain/secao.py`, `recursos.py`) — elas ainda não estão
-escritas em nenhum documento.
+O roteiro canônico **não** traz "respostas-chave" prontas para esta área — o deck web não tem bloco
+sobre esses temas. As respostas abaixo são, por isso, a **única exceção** à regra "nada aqui é
+conteúdo novo": foram escritas diretamente a partir do código (`application/motor.py` na parte de
+incidentes, `domain/secao.py`, `domain/recursos.py`, `application/config.py`,
+`application/eventos.py`) e cada uma indica onde é verificável. A **atribuição** desta área segue
+**(a confirmar)**; só o conteúdo deixou de ser uma lacuna.
+
+Apoio visual na demonstração: 2º clique (boca de urna e polícia acionada), 10º clique (discussão na
+fila, polícia requisitada à porta) e 15º clique (falha de urna programada, com a indisponibilidade
+aparecendo em *Resultados → Métricas e SLA*).
+
+**Quais são os incidentes de verdade?** São os 13 do dicionário `TIPOS_INCIDENTE`
+(`application/motor.py`), que é a mesma lista usada no teste parametrizado
+`test_incidentes_manuais_nao_quebram_invariantes`: `grupo`, `aumento_movimento`, `secao_errada`,
+`problema_documento`, `falha_biometria`, `auxilio`, `votacao_demorada`, `celular`, `impugnacao`,
+`falha_urna`, `discussao`, `boca_de_urna` e `encerramento`. Eles não são todos da mesma natureza, e
+vale dizer isso na banca: sete deles (`secao_errada` a `impugnacao`) são **ocorrências individuais** —
+disparar manualmente apenas insere uma pessoa com aquela condição, pelo mapa `_OCORRENCIA_MANUAL`;
+`grupo` e `aumento_movimento` só criam chegadas; `falha_urna`, `discussao` e `boca_de_urna` são
+**incidentes de cena com etapas agendadas**; e `encerramento` é o único que vira um tipo de evento
+próprio (`TipoEvento.ENCERRAMENTO`).
+
+Respostas-chave (verificáveis no código):
+
+- **O que impede duas pessoas na mesma urna?** Duas travas independentes. A primeira é o próprio
+  recurso: `Urna` herda `RecursoAtendimento` (`domain/recursos.py`), que tem capacidade 1 — o método
+  `reservar` levanta **`ErroRecurso`** ("já ocupado por …") se já houver ocupante, e também se a urna
+  estiver interrompida; `liberar` levanta `ErroRecurso` se quem libera não é o ocupante. A segunda é a
+  auditoria de estado: `SecaoEleitoral.verificar_invariantes` (`domain/secao.py`) levanta
+  **`InvarianteViolada`** se houver mais de uma pessoa em `HABILITACAO`/`VOTANDO`, se a urna não
+  registrar quem está votando, ou se a urna estiver ocupada sem ninguém votando. Essa verificação roda
+  no fim de **todo** evento, em `_processar_proximo` (`application/motor.py`). Comprova:
+  `test_invariantes_e_ninguem_duplicado`, que roda todos os cenários e políticas e exige
+  `votando_simultaneo == 1`.
+- **Por que duas travas, se uma já bastaria?** Porque elas pegam erros diferentes. `ErroRecurso`
+  acusa quem chamou `reservar` errado; `InvarianteViolada` acusa um estado impossível, mesmo que
+  nenhuma chamada individual tenha sido ilegal (por exemplo, pessoa em `VOTANDO` e urna livre).
+  Honestidade: não há teste que afirme diretamente o `raise ErroRecurso` de reserva dupla — ele é
+  verificado **indiretamente**, porque qualquer tentativa durante a suíte derrubaria os testes.
+- **O que acontece com a fila quando a urna falha?** A fila **não é esvaziada nem reordenada**: ela só
+  para de andar. `_inc_falha_urna` chama `urna.interromper(...)`, e um recurso interrompido deixa de
+  ser `livre`, então `_tentar_urna` passa a devolver `False` e ninguém é habilitado. Quem já está
+  votando **não é expulso** — a docstring de `RecursoAtendimento` diz isso, e é por isso que, se a
+  urna estiver ocupada no instante da falha, o incidente fica guardado em `falha_urna_pendente` e só
+  começa depois do `FIM_VOTACAO`, via `_falha_pendente`. Em paralelo, `_ocupar_presidente` interrompe
+  o **posto de identificação** enquanto a Presidência religa a urna (art. 147, caput), salvo se a
+  mitigação `designar_substituto` estiver ligada (art. 126, caput) — aí um mesário segue identificando.
+  Comprova: `test_falha_de_urna_interrompe_e_restabelece_sem_voto_simultaneo`, que afirma
+  `urna.ocupante is None` sempre que a urna está interrompida.
+- **E se religar não resolve?** `_etapa_urna_religada` lê o parâmetro `persiste`: se resolve, a urna é
+  restabelecida; se persiste, o motivo passa a "aguardando equipe técnica" (art. 147, § 1º), um
+  personagem técnico entra na cena, `_etapa_tecnico_chega` troca a urna por uma de contingência
+  (art. 147, § 1º, II; lacres do § 2º) e `_etapa_urna_restabelecida` marca `urna.em_contingencia`.
+  O mesmo teste acima exige `em_contingencia` no fim do cenário `falha_urna`. **Limite declarado:**
+  o código não modela falha **no meio** do voto — isso está escrito como simplificação no próprio
+  `_inc_falha_urna`.
+- **Por que a boca de urna não para a urna?** Porque ela não toca em nenhum recurso. `_inc_boca_de_urna`
+  só mexe em `secao.apoio` (personagens de cena) e agenda etapas; não há `interromper` em urna nem no
+  posto. E há dois casos distintos: manifestação individual e silenciosa é **permitida** (só
+  observação) e tentativa de influenciar eleitores é **suspeita** — comunica-se a Presidência, aciona-se
+  a polícia para avaliar, e o desfecho é sair do local ou ser conduzido à autoridade competente, **sem
+  declaração de culpa nem prisão automática**. Base: regra R25 de
+  [`docs/regras_eleitorais.md`](regras_eleitorais.md) (nota do TSE sobre boca de urna, Lei nº 9.504/1997);
+  a polícia só aparece requisitada (art. 126, VIII; art. 181, § 1º) e não circula pela seção
+  (art. 181, caput; art. 182). Comprova:
+  `test_boca_de_urna_nao_interrompe_urna_nem_prende_automaticamente`, que verifica que a urna nunca
+  está interrompida enquanto há manifestante e que as palavras "prisão"/"preso" não aparecem no log.
+- **Como se dá o encerramento e o que acontece com quem está na fila?** `_ev_encerramento` faz três
+  coisas: marca `recebendo_eleitores = False` e `encerrado = True`; percorre a ordem efetiva da fila e
+  dá senha `n - posição`, de modo que **a última pessoa da fila recebe a senha 1**; e reconstrói a heap
+  com a chave `(-senha,)`. Como a heap é de mínimo, a chamada passa a ser por **ordem decrescente de
+  senha** (art. 160, §§ 2º–3º) — o que, na prática, **congela** a ordem que a fila tinha no instante do
+  encerramento: a política de prioridade deixa de ser consultada (`_tentar_admitir` entra no ramo
+  `regra = "senha"` e não chama `ao_atender`). Quem chega depois **não é admitido**: vira estado
+  `NAO_ADMITIDO` com o registro `CHEGADA_NAO_ADMITIDA`. Comprova:
+  `test_encerramento_distribui_senhas_e_recusa_quem_chega_depois`. Caso de borda também testado: quem
+  saiu para buscar documento (art. 131) e não voltou antes do encerramento é `ENCAMINHADO` —
+  `test_documento_sem_retorno_ate_o_encerramento_vira_encaminhado`.
+- **Qual é a diferença entre a agenda e a fila, no que toca a incidentes?** Incidente é coisa da
+  **agenda**, nunca da fila. Um incidente entra como `TipoEvento.INCIDENTE` e seus desdobramentos como
+  `TipoEvento.ETAPA_INCIDENTE` (`application/eventos.py`), agendados pelo auxiliar `_etapa`; a fila de
+  pessoas continua ordenada pela chave da política. Um incidente muda o **estado dos recursos** (urna
+  ou posto interrompidos, Presidente ocupado) e assim muda *quando* a fila anda — mas não mexe nas
+  chaves. O caso da discussão é o exemplo didático: `_inc_discussao` registra explicitamente que a
+  chave na heap **não muda** (posição por regra, não por insistência). A **única** exceção é o
+  encerramento, que é justamente o evento que reescreve as chaves da fila (`reconstruir` com a senha).
 
 ### Área 5 — Auditoria SQL (Pedro Henrique)
 
@@ -225,8 +307,10 @@ Respostas-chave do roteiro:
 ## Pendências abertas
 
 1. **Confirmação das cinco atribuições herdadas** — ninguém confirmou nada ainda.
-2. **Área 4 (Incidentes e invariantes)** — não tem base no deck web; decidir quem assume (proposta:
-   Murilo acumulando; plano B: Ricardo Henrique) e preparar as respostas, que não estão documentadas.
+2. **Área 4 (Incidentes e invariantes)** — não tem base no deck web; **decidir quem assume** (proposta:
+   Murilo acumulando; plano B: Ricardo Henrique). As respostas-chave da área **já estão escritas**
+   (seção "Perguntas prováveis por área", derivadas do código, com arquivo e teste em cada item); o que
+   continua pendente é só a **atribuição**.
 3. **Papel do Brunno nos 7 minutos de demonstração** — proposta de operar o teclado e a contingência,
    ainda a confirmar.
 4. **Quem opera o teclado durante o slide 5** — pendência já registrada em
