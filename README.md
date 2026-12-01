@@ -25,7 +25,7 @@ O GIF é uma prévia animada; para interagir, siga as instruções de execução
 
 ## Requisitos
 
-- Python 3.12 ou mais recente (desenvolvido e testado com 3.14.3 no Windows 11)
+- Python 3.12 ou mais recente (desenvolvido e testado com 3.14.5 no Windows 11)
 - Navegador moderno (Chrome, Edge ou Firefox)
 
 ## Instalação e execução
@@ -42,9 +42,19 @@ pip install -r requirements.txt        # versões diretas fixadas
 pip install -r requirements-lock.txt
 
 streamlit run app.py                    # abre em http://localhost:8501
-python -m pytest -q                     # roda a suíte de testes
-python -m pytest tests/e2e -q           # navegador real: teclado, leitor de tela, hot reload (precisa de playwright)
+python -m pytest -q                     # suíte de testes: 166 passed, 1 skipped (o skip é tests/e2e)
 python scripts/gerar_exemplos.py        # regenera sql/logs.sql e imprime a comparação de políticas
+```
+
+Só para desenvolvimento e verificação (não é preciso para usar o aplicativo):
+
+```bash
+pip install -r requirements-dev.txt     # playwright (tests/e2e) e python-docx (gerar_requisitos.py)
+python -m playwright install chromium   # baixa o navegador usado pelos testes de ponta a ponta
+
+python -m pytest tests/e2e -q           # navegador real: teclado, leitor de tela, hot reload
+python -m pytest -q                     # com o playwright instalado o total vai a 170 passed
+python scripts/gerar_requisitos.py      # regenera docs/especificacao_requisitos.docx
 ```
 
 O banco de auditoria da interface fica em `dados/auditoria.sqlite3` (criado automaticamente).
@@ -79,8 +89,11 @@ secao8bit/infrastructure/   RepositorioAuditoria (SQLite), exportador de logs.sq
 secao8bit/ui/               sessão compartilhada, visões (visoes.py), conteúdo reutilizado (abas.py), componente da cena
 assets/cena8bit/            Canvas + JavaScript (só apresentação)
 sql/schema.sql, sql/logs.sql
-tests/                      pytest (domínio, motor, auditoria, coerência, interface)
-docs/                       relatório, regras, UML, dicionário, requisitos, testes, roteiro
+tests/                      pytest: prioridade, fila e políticas, motor, auditoria, pendências,
+                            coerência cena × heap, explicações, âncora e calibração, interface (AppTest)
+tests/e2e/                  teclado, leitor de tela e hot reload em navegador real (Playwright; pulado sem ele)
+docs/                       relatório, regras, UML, dicionário, requisitos, testes, roteiro, slides 3+7+10
+presentation/               deck web complementar de 9 slides, roteiro, créditos e capturas da interface
 ```
 
 ## Documentação
@@ -88,11 +101,24 @@ docs/                       relatório, regras, UML, dicionário, requisitos, te
 - [Relatório técnico](docs/relatorio_tecnico.md)
 - [Regras eleitorais e rastreabilidade](docs/regras_eleitorais.md)
 - [Matriz de requisitos do enunciado](docs/matriz_requisitos.md)
+- [Especificação de requisitos (DOCX)](docs/especificacao_requisitos.docx): RF, RNF, regras de negócio e critérios de aceite; gerada por `scripts/gerar_requisitos.py`
 - [Eventos e incidentes](docs/eventos.md)
 - [UML e dicionário de classes](docs/dicionario_e_uml.md)
+- [Diagrama de classes renderizado](docs/diagrama_de_classes.pdf) ([PNG](docs/diagrama_de_classes.png))
 - [Testes e evidências](docs/testes.md)
 - [Roteiro da apresentação (20 min)](docs/roteiro_apresentacao.md)
-- [Slides da apresentação](docs/apresentacao_a3.html): versão animada (abra no navegador; setas ou clique nos pontos para navegar; as sequências de heap, retorno, barras e cadeia de hash rodam ao entrar no slide). [PDF estático](docs/apresentacao_a3.pdf) com o estado final de cada animação.
+- [Falas por integrante (proposta, a confirmar)](docs/falas-por-integrante.md)
+- [Slides da apresentação](docs/apresentacao_a3.html) — **deck canônico da avaliação**: versão animada (abra no navegador; setas ou clique nos pontos para navegar; as sequências de heap, retorno, barras e cadeia de hash rodam ao entrar no slide). [PDF estático](docs/apresentacao_a3.pdf) com o estado final de cada animação; há também o [PPTX](docs/apresentacao_a3.pptx). São 15–16 slides na estrutura **3 + 7 + 10** exigida pelo enunciado, para 20 minutos, incluindo o bloco de arguição individual. **É este deck que vai à banca.**
+- [Apresentação em `presentation/`](presentation/index.html) — **material complementar**: deck web de **9 slides**, com narrativa própria para 13–15 minutos, painel interativo em JavaScript e 5 capturas reais da interface. Acompanha [roteiro](presentation/roteiro.md), [créditos e evidências](presentation/CREDITOS.md), [PDF](presentation/apresentacao_slides.pdf) e as imagens em `presentation/media/`.
+
+  **Por que o canônico é o de `docs/apresentacao_a3.*`:** o enunciado exige 20 minutos na estrutura
+  **3 min de problema + 7 min de demonstração + 10 min de arguição individual**, e só esse deck atende
+  ao formato. O de `presentation/` não cabe nessa estrutura — tem 9 slides para 13–15 minutos e não traz
+  bloco de arguição individual. A razão é de **estrutura e duração, não de qualidade**.
+
+  O deck de `presentation/` **continua vivo, atualizado e não está obsoleto**: é a vitrine do projeto no
+  repositório, a fonte das capturas reais da interface e do painel interativo, e serve de apoio visual e
+  de divulgação.
 - [Ferramentas usadas no desenvolvimento](docs/ferramentas.md)
 
 ## Integrantes
@@ -107,17 +133,24 @@ docs/                       relatório, regras, UML, dicionário, requisitos, te
 
 ## Versionamento
 
-O repositório está publicado no GitHub, na branch `main`, com histórico de commits.
-O enunciado pede contribuições reais distribuídas entre os integrantes. Por isso, cada pessoa deve commitar a área que estudou e consegue explicar
-na arguição (a divisão sugerida está em `docs/roteiro_apresentacao.md`). Exemplo:
+O desenvolvimento ocorre por **pull requests** (PRs) a partir de branches dedicadas, não por commits diretos em `main`.
 
-```bash
-git add secao8bit/domain/prioridade.py tests/test_prioridade.py docs/regras_eleitorais.md
-git commit -m "Classificação de prioridade conforme art. 129 da Res. 23.751/2026"
+**Fluxo de trabalho:**
+1. Cada integrante cria uma branch para a sua área: `git checkout -b feat/secao8bit-prioridade`
+2. Implementa a contribuição — mantendo testes e documentação alinhados com o código
+3. Faz commits regulares com mensagens descritivas:
+   ```bash
+   git add secao8bit/domain/prioridade.py tests/test_prioridade.py docs/regras_eleitorais.md
+   git commit -m "Classificação de prioridade conforme art. 129 da Res. 23.751/2026"
+   ```
+4. Abre um PR via `gh pr create --title '...' --body '...'` (ou no GitHub web)
+5. A CI (testes e validações) roda automaticamente no PR
+6. Após aprovação e CI verde, a branch é mergeada para `main`
 
-git pull origin main   # o repositório já está no GitHub
-git push origin main
-```
+Assim, a **arguição** pode rastrear a contribuição de cada um pelos commits e PRs. O enunciado pede contribuições reais distribuídas entre os integrantes; esse fluxo garante que cada pessoa possa explicar — e ter evidência — do que implementou.
 
 `.venv/`, `dados/` (banco local) e `exports/` ficam fora do controle de versão (`.gitignore`).
+
+
+
 

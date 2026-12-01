@@ -1,2 +1,4 @@
 streamlit==1.66.1
 pytest==9.1.1
+# pandas e usado diretamente por secao8bit/ui/abas.py e visoes.py
+pandas==3.1.0

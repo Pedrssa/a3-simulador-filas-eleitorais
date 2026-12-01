@@ -22,7 +22,7 @@ from enum import Enum, IntEnum
 
 VALIDADE_COMPROVANTE_DOACAO_DIAS = 120
 IDADE_PREFERENCIA = 60  # "igual ou superior a 60 anos" (inciso VI)
-IDADE_PRECEDENCIA = 80  # "mais de 80 anos" (§ 3º) — comparação estrita
+IDADE_PRECEDENCIA = 80  # "mais de 80 anos" (§ 3º): leitura literal por padrão; ver LEITURAS_80
 
 
 class Condicao(Enum):

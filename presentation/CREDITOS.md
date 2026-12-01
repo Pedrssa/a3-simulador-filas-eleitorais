@@ -2,6 +2,10 @@
 
 A apresentação abre **offline**, sem build e sem CDN. Tudo o que ela usa está nesta pasta.
 
+> **Material complementar.** O deck canônico da avaliação A3 é `docs/apresentacao_a3.html` / `.pptx` /
+> `.pdf` (estrutura 3 + 7 + 10, 20 min), com roteiro em `docs/roteiro_apresentacao.md`. A pasta
+> `presentation/` é a vitrine do projeto e a fonte das capturas reais da interface.
+
 ## Fontes (`fonts/`)
 
 | Arquivo | Família | Licença |
@@ -29,7 +33,9 @@ O diagrama de arquitetura do slide 3 é um SVG **original**, escrito para esta a
 
 Todos os números do deck têm fonte em execução registrada:
 
-- `134 passed in 16.05s` — `python -m pytest -q`, 30/11/2026.
+- `166 passed, 1 skipped in 39.10s` — `python -m pytest -q` em 30/11/2026, sem o pacote `playwright`
+  instalado (o skip é o módulo `tests/e2e`). Com `requirements-dev.txt` e o navegador: `170 passed in 158.38s`;
+  `python -m pytest tests/e2e -q` isolado dá `4 passed in 49.96s`. Detalhes em `docs/testes.md`.
 - Tabela de comparação de políticas (slide 7) — `python scripts/gerar_exemplos.py`, 30/11/2026,
   cenário `demo_7min`, seed `2026`.
 - `540` eventos e `0` violações de FK — mesma execução de `gerar_exemplos.py`.

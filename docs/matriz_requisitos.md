@@ -11,7 +11,7 @@ Fonte: PDF "A3 – Projeto Semestral – Filas de Prioridade" (2 páginas), apre
 | 5 | Python + POO obrigatória | camadas domain/application/infrastructure/ui | [dicionario_e_uml.md](dicionario_e_uml.md) | Atendido |
 | 6 | Interface web interativa em Streamlit | `app.py`, `secao8bit/ui` | `test_interface.py`, verificação visual | Atendido |
 | 7 | Monitoramento visual em tempo real da fila e dos atendimentos | visão 2 (Canvas, selo PRÓXIMO, cartões "por que esta pessoa"), visão 3 (heap × projeção) | `test_cena_reflete_exatamente_o_estado_do_motor`, `test_ultima_chamada_corresponde_ao_registro_de_auditoria` | Atendido |
-| 8 | Logs em SQL na inserção e no atendimento, com estado da fila | `ENTRADA_FILA` e `SAIDA_FILA` com `ordem_fila` e `tamanho_fila` em `dados_json` | `test_invariantes_e_ninguem_duplicado` (entradas = saídas) | Atendido |
+| 8 | Logs em SQL na inserção e no atendimento, com estado da fila | `ENTRADA_FILA` e `SAIDA_FILA` com `ordem_fila` e `tamanho_fila` em `dados_json`. **Limite:** `ordem_fila` lista só os 30 primeiros IDs da ordem efetiva (`ordem[:30]` em `motor.py`); o total exato está sempre em `tamanho_fila` (ver `docs/dicionario_e_uml.md`) | `test_invariantes_e_ninguem_duplicado` (entradas = saídas) | Atendido |
 | 9 | Arquivo `.sql` legível e executável (schema.sql / logs.sql) | `sql/schema.sql`, `sql/logs.sql`, visão 4 → Auditoria SQL | `test_exportacao_importacao_em_banco_vazio_e_equivalencia` | Atendido |
 | 10 | Repositório público no GitHub com commits distribuídos | — | — | **Pendente da equipe** (não simulamos autores) |
 | 11 | README com instruções de execução | `README.md` | — | Atendido |

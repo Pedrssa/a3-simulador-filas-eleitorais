@@ -626,8 +626,8 @@ self._auditar(<span class="st">"SAIDA_FILA"</span>, justificativa, e, ...,
           <li><strong>Transação por lote:</strong> <code>BEGIN IMMEDIATE</code> + <code>ROLLBACK</code>. Falhou no meio, nada entra.</li>
           <li><strong>Só consultas parametrizadas</strong> (<code>?</code>), nunca concatenação.</li>
           <li><strong>Hash encadeado</strong> SHA-256: detecta alteração ou remoção de um registro.</li>
-          <li class="nota" style="color:var(--vinho)"><strong>Limite assumido:</strong> sozinho, o hash não impede
-          quem controla o banco de reescrever tudo e recalcular. Seria preciso ancorar o último hash fora do sistema.</li>
+          <li class="nota"><strong>Âncora externa:</strong> sozinho, o hash não impede quem controla o banco de
+          reescrever tudo e recalcular; por isso o último hash é exportado num .json guardado fora do sistema.</li>
         </ul>
       </div>
     </div>

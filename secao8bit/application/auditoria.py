@@ -1,10 +1,11 @@
 """Registros de auditoria (modelo) e porta de persistência.
 
 O hash encadeado (SHA-256 do registro + hash anterior) detecta alteração ou
-remoção isolada de um registro. LIMITE: sozinho, não impede que alguém com
-controle total do banco reescreva TODO o histórico e recalcule os hashes;
-para isso seria preciso ancorar o último hash fora do sistema (ex.: publicado
-ou assinado por terceiro).
+remoção isolada de um registro. Sozinho, não impede que alguém com controle
+total do banco reescreva TODO o histórico e recalcule os hashes; por isso
+gerar_ancora() exporta o último hash para ser guardado fora do sistema
+(publicado ou assinado por terceiro), e verificar_com_ancora() confere o banco
+contra ele.
 """
 
 from __future__ import annotations

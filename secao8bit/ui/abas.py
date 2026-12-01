@@ -236,7 +236,8 @@ def aba_filas(s: SessaoSimulacao) -> None:
              "chegada": m.hora(eleitores[x.eleitor_id].chegada)[:8],
              "espera (min)": round(eleitores[x.eleitor_id].espera(m.agora), 1), "chave": str(_fmt_chave(x.chave))}
             for i, x in enumerate(m.prever_atendimento())]), hide_index=True, width="stretch", height=320)
-    st.caption("Projeção sem novas chegadas e sem avanço de tempo; considera o estado das cotas. "
+    st.caption("Projeção da política no instante atual (sem novas chegadas); considera o estado das cotas. O horário real "
+               "de chamada, com as chegadas já programadas, aparece na visão Ao vivo e na tabela de posições. "
                "A heap física ao lado permanece inalterada. Cotas podem exigir O(n²) para projetar toda a fila.")
     if len(fila):
         st.markdown("**Árvore da heap** (até 31 nós)")

@@ -450,6 +450,8 @@ class MotorSimulacao:
             animacao=f"{eid} caminha até a posição {posicao} da fila", referencia=FilaPrioridade.inserir,
             eleitor=eid, chave=list(chave), posicao=posicao, tamanho=len(ordem),
         )
+        # ordem_fila guarda apenas os 30 primeiros IDs da ordem efetiva (log legivel e
+        # dados_json enxuto); o tamanho total da fila fica em tamanho_fila. Ver docs/dicionario_e_uml.md.
         self._auditar("ENTRADA_FILA", classificacao.texto, e, anterior.value, e.estado.value, som="chegada",
                       classe=e.classe.name, chave=list(chave), posicao_efetiva=posicao,
                       tamanho_fila=len(ordem), ordem_fila=ordem[:30])
@@ -510,6 +512,8 @@ class MotorSimulacao:
         )
         if not self.estado.encerrado:
             self.politica.ao_atender(e, fila, eleitores)
+        # ordem_fila guarda apenas os 30 primeiros IDs da ordem efetiva (log legivel e
+        # dados_json enxuto); o tamanho total da fila fica em tamanho_fila. Ver docs/dicionario_e_uml.md.
         self._auditar("SAIDA_FILA", justificativa, e, anterior.value, e.estado.value, som="chamada",
                       regra=regra, chave=list(entrada.chave), espera_min=round(e.espera(agora), 3),
                       tamanho_fila=len(fila), ordem_fila=[x.eleitor_id for x in fila.ordem_efetiva()[:30]],
@@ -605,6 +609,8 @@ class MotorSimulacao:
             referencia=FilaPrioridade.inserir, eleitor=e.id, chave=list(chave), posicao=posicao,
             tamanho=len(ordem),
         )
+        # ordem_fila guarda apenas os 30 primeiros IDs da ordem efetiva (log legivel e
+        # dados_json enxuto); o tamanho total da fila fica em tamanho_fila. Ver docs/dicionario_e_uml.md.
         self._auditar("ENTRADA_FILA", "Retorno com documento com foto aceito (art. 131): reentra na fila no fim "
                       "do seu grupo de prioridade.", e, anterior.value, e.estado.value, som="chegada",
                       classe=e.classe.name, chave=list(chave), posicao_efetiva=posicao,

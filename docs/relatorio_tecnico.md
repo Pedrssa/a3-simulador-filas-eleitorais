@@ -103,7 +103,7 @@ de starvation: se a demanda total supera a capacidade, a espera cresce para todo
 
 ## 6. Resultados reproduzíveis (comparação com a mesma carga)
 
-Gerados por `python scripts/gerar_exemplos.py` em 23/11/2026 (após o retorno de quem busca documento). Esperas em minutos, contando quem ainda
+Gerados por `python scripts/gerar_exemplos.py` em 30/11/2026 (após o retorno de quem busca documento). Esperas em minutos, contando quem ainda
 aguardava ("incl.").
 
 **Cenário `starvation`** (seed 7, 30 pessoas/h com preferência e 8/h sem; capacidade da urna ≈ 25–27/h; sem incidentes):
@@ -197,7 +197,8 @@ cada evento, que as posições da fila são a ordem efetiva da heap e que a cabi
 
 ## 10. Limitações
 
-- Durações, taxas e probabilidades são hipóteses, não dados oficiais.
+- Taxas e probabilidades são hipóteses, não dados oficiais; as durações também, a menos que sejam calibradas com
+  tempos medidos (CSV em *Calibrar durações*), e a fonte usada fica registrada na auditoria.
 - Não modelados: mesários e fiscais votando (art. 129, § 1º); primeiro eleitor aguardando o segundo (art. 136);
   falha de urna no meio do voto e votação por cédula (arts. 150 e
   seguintes); justificativa eleitoral; decisão real do Juízo numa impugnação (o modelo assume identidade confirmada).
