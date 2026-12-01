@@ -221,4 +221,9 @@ cada evento, que as posições da fila são a ordem efetiva da heap e que a cabi
 - O rastreamento mostra pontos instrumentados, não todas as linhas executadas.
 - A interface roda num único processo Streamlit. O SQLite local serve para demonstração, não para muitos
   usuários simultâneos.
-- Verificação visual feita no Chrome (Windows 11, 1389 px de largura); outros navegadores não foram testados.
+- Verificação em navegador: a suíte `tests/e2e` roda em navegador real com Playwright (Chrome Headless Shell);
+  a verificação visual de 10/11/2026 usou Playwright com **Microsoft Edge headless**, em 1366×768 (projetor,
+  com e sem Modo apresentação) e em **390×844 (celular)**; a interface anterior, de seis abas, foi conferida no
+  Chrome (Windows 11, 1389 px). Todos esses motores são Chromium. **Não** foram exercitados Firefox (Gecko) nem
+  Safari (WebKit), e o layout de 390×844 foi verificado por emulação de viewport, nunca em aparelho físico
+  com toque e gestos. Detalhes em [testes.md](testes.md).
