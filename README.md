@@ -107,6 +107,7 @@ presentation/               deck web alternativo de 9 slides, roteiro, créditos
 - [Diagrama de classes renderizado](docs/diagrama_de_classes.pdf) ([PNG](docs/diagrama_de_classes.png))
 - [Testes e evidências](docs/testes.md)
 - [Roteiro da apresentação (20 min)](docs/roteiro_apresentacao.md)
+- [Falas por integrante (proposta, a confirmar)](docs/falas-por-integrante.md)
 - [Slides da apresentação](docs/apresentacao_a3.html): versão animada (abra no navegador; setas ou clique nos pontos para navegar; as sequências de heap, retorno, barras e cadeia de hash rodam ao entrar no slide). [PDF estático](docs/apresentacao_a3.pdf) com o estado final de cada animação; há também o [PPTX](docs/apresentacao_a3.pptx). São 15–16 slides na estrutura **3 + 7 + 10** exigida pelo enunciado, para 20 minutos — **este é o deck que segue o formato pedido**, incluindo o bloco de arguição individual.
 - [Apresentação em `presentation/`](presentation/index.html): deck web alternativo de **9 slides**, com narrativa própria para 13–15 minutos e **sem** bloco de arguição individual (portanto não segue a estrutura 3 + 7 + 10 do enunciado). Acompanha [roteiro](presentation/roteiro.md), [créditos e evidências](presentation/CREDITOS.md), [PDF](presentation/apresentacao_slides.pdf) e 5 capturas reais da interface em `presentation/media/`.
 
@@ -142,6 +143,7 @@ O desenvolvimento ocorre por **pull requests** (PRs) a partir de branches dedica
 Assim, a **arguição** pode rastrear a contribuição de cada um pelos commits e PRs. O enunciado pede contribuições reais distribuídas entre os integrantes; esse fluxo garante que cada pessoa possa explicar — e ter evidência — do que implementou.
 
 `.venv/`, `dados/` (banco local) e `exports/` ficam fora do controle de versão (`.gitignore`).
+
 
 
 
