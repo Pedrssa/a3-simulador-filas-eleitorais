@@ -3,6 +3,16 @@
 *A3 — Programação de Soluções Computacionais (enunciado: "Algoritmos, Modelagem OO, Auditoria e Aplicação em Casos Reais"). Simulação acadêmica sem vínculo
 oficial com a Justiça Eleitoral.*
 
+## Integrantes
+
+| Nome | RA |
+| --- | --- |
+| Brunno Otavyo de Jesus Aguiar | 12725192794 |
+| Luis Eduardo Barbosa de Menezes Junior | 12723122413 |
+| Murilo Ribeiro de Lima | 12723130019 |
+| Pedro Henrique Martins Mattos Paranhos Barreiros | 1272319265 |
+| Ricardo Henrique da Rocha Silva | 12723114666 |
+
 ## 1. Problema
 
 Numa seção eleitoral, todos disputam um recurso exclusivo: **uma única urna**. A lei dá preferência a alguns
