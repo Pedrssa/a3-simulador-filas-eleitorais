@@ -227,3 +227,69 @@ cada evento, que as posições da fila são a ordem efetiva da heap e que a cabi
   Chrome (Windows 11, 1389 px). Todos esses motores são Chromium. **Não** foram exercitados Firefox (Gecko) nem
   Safari (WebKit), e o layout de 390×844 foi verificado por emulação de viewport, nunca em aparelho físico
   com toque e gestos. Detalhes em [testes.md](testes.md).
+
+## 11. Conclusão
+
+O problema da §1 é o de um recurso exclusivo único: numa seção eleitoral todos disputam uma só urna, e a lei
+determina que alguns grupos passem à frente (art. 129 da Res. TSE 23.751/2026). Prioridade estrita por classes
+resolve "quem vai primeiro" de forma inequívoca, mas não cria capacidade; quando o fluxo de pessoas com
+preferência fica acima do que a urna atende, quem não tem preferência pode esperar sem limite — starvation.
+
+O simulador reproduz esse sistema num motor de eventos discretos com fila de prioridade em heap (§§4 e 5) e
+mostra o efeito em números. No cenário `demo_7min` (§6), a espera máxima dos comuns é de 109,3 min com as
+regras eleitorais; a mitigação operacional, que só atua quando o gargalo é um recurso indisponível, reduz esse
+pior caso a 98,8 min; o aging experimental o reduz a 84,7 min, e as cotas a 104,0 min — mas as duas políticas
+de laboratório fazem isso redistribuindo espera, aumentando a dos preferenciais (aging) ou a dos doadores
+(cotas), e nenhuma reduz o total de violações de SLA. No cenário `starvation`, onde a urna fica quase
+integralmente ocupada, a mitigação operacional não altera nada. Cada chamada fica justificada e auditável em
+SQL transacional, com hash encadeado e âncora externa (§8).
+
+As limitações da §10 pesam sobre essa leitura e não podem ser relativizadas: taxas, probabilidades e durações
+são hipóteses, não dados oficiais, salvo quando calibradas; o SLA da §7 é meta acadêmica; vários dispositivos
+não foram modelados (voto de mesários e fiscais, art. 136, voto interrompido e cédula, decisão real do Juízo);
+o tempo fora da seção de quem busca documento não entra na métrica de espera; e a verificação em navegador
+cobriu apenas motores Chromium, sem aparelho físico. Os números acima descrevem o modelo, não a realidade de
+uma seção.
+
+O que o trabalho permite concluir é restrito e interno ao modelo: no regime simulado, prioridade legal e
+justiça de fila são objetivos em tensão, porque a fila só redistribui uma capacidade fixa. Toda política que
+melhorou o pior caso dos comuns piorou o de outro grupo, e as que conseguiram os maiores ganhos (aging e
+cotas) contrariam o art. 129, § 3º — motivo pelo qual existem apenas em modo LABORATÓRIO. O ganho obtido sem
+violar a regra veio de disponibilidade (substituto na identificação, técnico de prontidão), isto é, de fora da
+ordenação da fila. Sendo este um exercício acadêmico sem vínculo com a Justiça Eleitoral, nada disso se
+propõe como recomendação de política pública; serve como material para discutir o trade-off e para
+fundamentar a arguição.
+
+## 12. Referências
+
+### Legislação e atos normativos
+
+- **Resolução TSE nº 23.751, de 26/02/2026** (texto compilado) — fonte dos dispositivos citados neste
+  relatório: art. 124, § 2º; art. 129, §§ 1º a 6º; art. 131; art. 136; art. 150 e seguintes.
+  <https://www.tse.jus.br/legislacao/compilada/res/2026/resolucao-no-23-751-de-26-de-fevereiro-de-2026>
+  (consulta em 27/10/2026).
+- **Lei nº 9.504/1997** — base da vedação à boca de urna, citada por via da nota do TSE abaixo.
+
+### Notas e materiais oficiais
+
+- TSE, "Até o fim da votação, propaganda eleitoral pode caracterizar boca de urna" (25/10/2026).
+  <https://www.tse.jus.br/comunicacao/noticias/2026/Outubro/ate-o-fim-da-votacao-propaganda-eleitoral-pode-caracterizar-boca-de-urna>
+- TRE-PR, "Eleições 2026: quem tem prioridade para votar?" (23/09/2026).
+  <https://www.tre-pr.jus.br/comunicacao/noticias/2026/Setembro/eleicoes-2026-quem-tem-prioridade-para-votar>
+- Portal de mesárias e mesários da Justiça Eleitoral. <https://www.justicaeleitoral.jus.br/eleicoes/mesario/>
+
+### Ferramentas e bibliotecas
+
+Versões e usos declarados em [ferramentas.md](ferramentas.md):
+
+- Python 3.14.3 (compatível com 3.12+) — linguagem.
+- Streamlit 1.66.1 — interface; `st.fragment(run_every=…)` e `components.v1.declare_component`.
+- pytest 9.1.1 — testes.
+- `sqlite3` (biblioteca padrão do Python) — persistência de auditoria.
+- pandas / pyarrow / altair (dependências do Streamlit) — tabelas e gráficos.
+
+### Documentos internos do projeto
+
+- [Regras eleitorais e rastreabilidade](regras_eleitorais.md) — matriz regra → dispositivo → código → teste.
+- [Testes e evidências](testes.md) — execução da suíte e verificações em navegador.
+- [Ferramentas e versões](ferramentas.md) — ambiente e decisões de API.
