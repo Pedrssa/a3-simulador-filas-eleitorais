@@ -93,7 +93,7 @@ tests/                      pytest: prioridade, fila e políticas, motor, audito
                             coerência cena × heap, explicações, âncora e calibração, interface (AppTest)
 tests/e2e/                  teclado, leitor de tela e hot reload em navegador real (Playwright; pulado sem ele)
 docs/                       relatório, regras, UML, dicionário, requisitos, testes, roteiro, slides 3+7+10
-presentation/               deck web alternativo de 9 slides, roteiro, créditos e capturas da interface
+presentation/               deck web complementar de 9 slides, roteiro, créditos e capturas da interface
 ```
 
 ## Documentação
