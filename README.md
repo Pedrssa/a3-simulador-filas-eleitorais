@@ -108,10 +108,17 @@ presentation/               deck web alternativo de 9 slides, roteiro, créditos
 - [Testes e evidências](docs/testes.md)
 - [Roteiro da apresentação (20 min)](docs/roteiro_apresentacao.md)
 - [Falas por integrante (proposta, a confirmar)](docs/falas-por-integrante.md)
-- [Slides da apresentação](docs/apresentacao_a3.html): versão animada (abra no navegador; setas ou clique nos pontos para navegar; as sequências de heap, retorno, barras e cadeia de hash rodam ao entrar no slide). [PDF estático](docs/apresentacao_a3.pdf) com o estado final de cada animação; há também o [PPTX](docs/apresentacao_a3.pptx). São 15–16 slides na estrutura **3 + 7 + 10** exigida pelo enunciado, para 20 minutos — **este é o deck que segue o formato pedido**, incluindo o bloco de arguição individual.
-- [Apresentação em `presentation/`](presentation/index.html): deck web alternativo de **9 slides**, com narrativa própria para 13–15 minutos e **sem** bloco de arguição individual (portanto não segue a estrutura 3 + 7 + 10 do enunciado). Acompanha [roteiro](presentation/roteiro.md), [créditos e evidências](presentation/CREDITOS.md), [PDF](presentation/apresentacao_slides.pdf) e 5 capturas reais da interface em `presentation/media/`.
+- [Slides da apresentação](docs/apresentacao_a3.html) — **deck canônico da avaliação**: versão animada (abra no navegador; setas ou clique nos pontos para navegar; as sequências de heap, retorno, barras e cadeia de hash rodam ao entrar no slide). [PDF estático](docs/apresentacao_a3.pdf) com o estado final de cada animação; há também o [PPTX](docs/apresentacao_a3.pptx). São 15–16 slides na estrutura **3 + 7 + 10** exigida pelo enunciado, para 20 minutos, incluindo o bloco de arguição individual. **É este deck que vai à banca.**
+- [Apresentação em `presentation/`](presentation/index.html) — **material complementar**: deck web de **9 slides**, com narrativa própria para 13–15 minutos, painel interativo em JavaScript e 5 capturas reais da interface. Acompanha [roteiro](presentation/roteiro.md), [créditos e evidências](presentation/CREDITOS.md), [PDF](presentation/apresentacao_slides.pdf) e as imagens em `presentation/media/`.
 
-  Os dois decks estão vivos e atualizados; **qual deles vai à banca é decisão do grupo**. Nenhum está obsoleto.
+  **Por que o canônico é o de `docs/apresentacao_a3.*`:** o enunciado exige 20 minutos na estrutura
+  **3 min de problema + 7 min de demonstração + 10 min de arguição individual**, e só esse deck atende
+  ao formato. O de `presentation/` não cabe nessa estrutura — tem 9 slides para 13–15 minutos e não traz
+  bloco de arguição individual. A razão é de **estrutura e duração, não de qualidade**.
+
+  O deck de `presentation/` **continua vivo, atualizado e não está obsoleto**: é a vitrine do projeto no
+  repositório, a fonte das capturas reais da interface e do painel interativo, e serve de apoio visual e
+  de divulgação.
 - [Ferramentas usadas no desenvolvimento](docs/ferramentas.md)
 
 ## Integrantes

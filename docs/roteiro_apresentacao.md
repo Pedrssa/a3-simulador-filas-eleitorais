@@ -5,6 +5,12 @@ A demonstração não depende de sorte: o cenário `demo_7min` com seed `2026` p
 e o botão **⏭ Próxima chamada** para exatamente depois de cada pessoa sair da fila. Os números de cliques abaixo
 foram medidos em ensaio técnico (10/11/2026) e são reproduzíveis.
 
+> **Roteiro canônico da avaliação.** Este é o roteiro dos 20 minutos exigidos pelo enunciado, e o deck
+> que o acompanha é `docs/apresentacao_a3.html` / `.pptx` / `.pdf` — o único que segue a estrutura
+> 3 + 7 + 10 com arguição individual. A pasta `presentation/` (deck web de 9 slides, roteiro próprio e
+> capturas da interface) é **material complementar**: continua vivo e atualizado como vitrine do
+> projeto e apoio visual, mas não é o que vai à banca.
+
 ## Preparação (antes de a banca entrar)
 
 1. `streamlit run app.py` e navegador em tela cheia (F11). Resolução mínima testada: 1366×768.

@@ -19,6 +19,12 @@ Este documento **não altera** a minutagem nem o conteúdo técnico do roteiro c
 ([`docs/roteiro_apresentacao.md`](roteiro_apresentacao.md)). Ele só responde à pergunta que o roteiro
 deixa aberta: **quem fala o quê**.
 
+**Qual deck será usado já está decidido:** a apresentação avaliada é a de `docs/apresentacao_a3.html` /
+`.pptx` / `.pdf`, porque só ela segue a estrutura 3 + 7 + 10 de 20 minutos com arguição individual
+exigida pelo enunciado. O deck web de `presentation/` é **material complementar** — não está obsoleto e
+segue como vitrine do projeto —, e aqui ele é citado apenas como **fonte da derivação** da divisão
+nominal, não como o deck da banca. Essa decisão é sobre o deck; **não** decide quem fala o quê.
+
 ---
 
 ## Critério usado para derivar os nomes
