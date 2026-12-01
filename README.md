@@ -99,6 +99,7 @@ presentation/               deck web complementar de 9 slides, roteiro, crédito
 ## Documentação
 
 - [Relatório técnico](docs/relatorio_tecnico.md)
+- [Relatório técnico (DOCX)](docs/relatorio_tecnico.docx): o mesmo relatório em formato Word, gerado por `scripts/gerar_relatorio.py`
 - [Regras eleitorais e rastreabilidade](docs/regras_eleitorais.md)
 - [Matriz de requisitos do enunciado](docs/matriz_requisitos.md)
 - [Especificação de requisitos (DOCX)](docs/especificacao_requisitos.docx): RF, RNF, regras de negócio e critérios de aceite; gerada por `scripts/gerar_requisitos.py`
