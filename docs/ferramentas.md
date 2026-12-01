@@ -4,7 +4,7 @@ O projeto roda apenas com o que está em `requirements.txt`.
 
 | Item | Versão | Uso |
 |---|---|---|
-| Python | 3.14.3 (compatível com 3.12+) | linguagem |
+| Python | 3.14.5 (compatível com 3.12+) | linguagem |
 | Streamlit | 1.66.1 | interface; `st.fragment(run_every=…)` como relógio da interface; `components.v1.declare_component` para o componente HTML/JS da cena, sem etapa de build |
 | pytest | 9.1.1 | testes |
 | sqlite3 | biblioteca padrão | persistência de auditoria |

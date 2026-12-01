@@ -282,7 +282,7 @@ fundamentar a arguição.
 
 Versões e usos declarados em [ferramentas.md](ferramentas.md):
 
-- Python 3.14.3 (compatível com 3.12+) — linguagem.
+- Python 3.14.5 (compatível com 3.12+) — linguagem.
 - Streamlit 1.66.1 — interface; `st.fragment(run_every=…)` e `components.v1.declare_component`.
 - pytest 9.1.1 — testes.
 - `sqlite3` (biblioteca padrão do Python) — persistência de auditoria.
