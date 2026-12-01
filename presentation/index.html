@@ -300,6 +300,39 @@ pre.cod .cm{color:#8C96B5}pre.cod .kw{color:#F0A95B}pre.cod .st{color:#9FD1A0}
   pre.cod .cm{color:#5A6070}pre.cod .kw{color:#8A5410}pre.cod .st{color:#1F6F43}
 }
 img.so-impressao,.so-impressao{display:none!important}
+/* ===================== NOTAS DO APRESENTADOR (tecla N) ===================== */
+.notas{position:fixed;right:14px;bottom:56px;z-index:58;width:min(430px,calc(100vw - 28px));
+  max-height:min(62vh,540px);overflow:auto;background:var(--papel);border:1px solid var(--linha-forte);
+  border-left:4px solid var(--azul);border-radius:var(--r);box-shadow:0 14px 40px -16px rgba(32,36,43,.55);
+  padding:12px 15px;font-size:13.5px;line-height:1.5}
+.notas[hidden]{display:none}
+.notas-cab{display:flex;align-items:baseline;gap:10px;margin-bottom:7px;
+  border-bottom:1px solid var(--linha);padding-bottom:6px}
+.notas-cab b{font-family:'Bricolage Grotesque',sans-serif;font-size:12px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--azul)}
+.notas-cab .nota{margin-left:auto;font-size:11px}
+.notas-corpo p{margin:0 0 .6em}
+.notas-corpo p:last-child{margin-bottom:0}
+.notas-corpo .quem{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:11.5px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ambar-texto);display:block;margin:.8em 0 .25em}
+.notas-corpo .quem:first-child{margin-top:0}
+.notas-corpo .dica-nota{border-top:1px solid var(--linha);padding-top:7px;margin-top:9px;
+  font-size:12.5px;color:var(--suave)}
+@media print{.notas{display:none!important}}
+/* cartao que aponta para o simulador, em vez de repetir o conteudo na tela */
+.ponteiro{border:2px dashed var(--ambar);background:#FDF8EF;border-radius:var(--r);
+  padding:clamp(16px,1.9vw,26px)}
+.ponteiro .onde{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;
+  font-size:clamp(19px,2.1vw,28px);color:var(--azul);line-height:1.15;letter-spacing:-.02em;
+  display:block;margin:.15em 0 .5em}
+.ponteiro .passo{display:flex;gap:11px;align-items:baseline;padding:6px 0;border-bottom:1px solid #E7DCC6}
+.ponteiro .passo:last-child{border-bottom:0}
+.ponteiro .passo b{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--ambar-texto);
+  flex:0 0 auto;font-weight:700}
+.ponteiro p:last-child{margin-bottom:0}
+#s4 .nó{cursor:default}
+#s4 .nó:hover rect{stroke:var(--linha-forte);stroke-width:1.5}
+#s4 .nó.ativo:hover rect{stroke:var(--ambar);stroke-width:3}
 .dica{position:fixed;bottom:56px;left:50%;transform:translateX(-50%);z-index:55;font-size:12.5px;
   color:var(--suave);background:rgba(245,241,232,.92);padding:3px 11px;border-radius:999px;
   border:1px solid var(--linha);pointer-events:none;transition:opacity var(--t) var(--e)}
@@ -311,7 +344,6 @@ img.so-impressao,.so-impressao{display:none!important}
 
 <main class="deck" id="deck">
 
-<!-- ========================= 1 · CAPA ========================= -->
 <section class="slide on" id="s1" aria-label="Slide 1: capa">
   <div class="capa">
     <div>
@@ -337,7 +369,6 @@ img.so-impressao,.so-impressao{display:none!important}
   </div>
 </section>
 
-<!-- ========================= 2 · PERGUNTA ========================= -->
 <section class="slide" id="s2" aria-label="Slide 2: objetivo e requisitos">
   <p class="olho">O problema</p>
   <h2>Prioridade estrita diz quem vai primeiro.<br>Ela não garante que alguém chegue a votar.</h2>
@@ -374,8 +405,191 @@ img.so-impressao,.so-impressao{display:none!important}
   </div>
 </section>
 
-<!-- ========================= 3 · ARQUITETURA ========================= -->
-<section class="slide" id="s3" aria-label="Slide 3: componentes e arquitetura">
+<section class="slide" id="s3" aria-label="Slide 3: níveis e ordem de atendimento">
+  <p class="olho">Níveis e ordem de atendimento</p>
+  <h2>Primeiro o nível. Depois o horário. O empate cai na sequência de entrada.</h2>
+  <hr class="regua">
+  <div class="grade g-7-5">
+    <div>
+      <div class="cartao">
+        <span class="k">A chave de cada pessoa</span>
+        <pre class="cod"><span class="cm"># domain/politicas.py · a chave comparada pela heap</span>
+chave = (<span class="kw">nivel</span>, <span class="kw">chegada</span>, <span class="kw">seq</span>)
+<span class="cm">#        ↑         ↑          ↑</span>
+<span class="cm">#   prioridade  horário   ordem de entrada (desempate)</span></pre>
+        <p class="nota" style="margin-top:9px">Comparação lexicográfica: só olha a <code>chegada</code> quando o
+        <code>nivel</code> empata, e só olha <code>seq</code> quando os dois empatam. Nunca há empate real.</p>
+      </div>
+      <table class="tab" style="margin-top:14px">
+        <thead><tr><th style="text-align:right">Nível</th><th>Quem entra</th><th>Fundamento</th></tr></thead>
+        <tbody>
+          <tr class="destaque"><td class="n">0</td><td><strong>Mais de 80 anos</strong></td><td>art. 129, § 3º</td></tr>
+          <tr><td class="n">1</td><td>Demais preferências: 60 anos ou mais, gestantes, pessoas com deficiência,
+            mobilidade reduzida, criança de colo…</td><td>art. 129, § 2º, incisos I–XIV</td></tr>
+          <tr><td class="n">2</td><td>Doador(a) de sangue com comprovante válido</td><td>art. 129, § 5º</td></tr>
+          <tr><td class="n">3</td><td>Sem preferência — ordem de chegada pura</td><td>regra geral</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div class="cartao">
+        <span class="k">O caso que a banca sempre pergunta</span>
+        <h3>Chegou depois, é chamada antes</h3>
+        <ul class="lista">
+          <li><strong>Ana</strong> · nível 3 · chegou <strong>08:05</strong></li>
+          <li><strong>Bruno</strong> · nível 1 · chegou <strong>08:10</strong></li>
+          <li><strong>Davi</strong> · nível 0 · chegou <strong>08:20</strong></li>
+        </ul>
+        <p style="margin-top:11px">Ordem de chamada: <strong>Davi → Bruno → Ana</strong>. O nível decide antes
+        do relógio; o horário só desempata dentro do mesmo nível.</p>
+        <p class="nota" style="margin-bottom:0"><code>domain/prioridade.py</code> · <code>domain/politicas.py</code></p>
+      </div>
+      <div class="aviso" style="margin-top:13px">
+        <strong>Nada de “pontos de prioridade”.</strong> Cada nível aponta o inciso que o justifica — por isso
+        toda decisão do simulador pode ser conferida contra a norma.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s4" aria-label="Slide 4: heap binária">
+  <p class="olho">A estrutura escolhida</p>
+  <h2>Cada pai tem chave menor ou igual à dos filhos. A raiz é sempre o próximo.</h2>
+  <hr class="regua">
+  <div class="grade g-7-5">
+    <div>
+      <svg class="diagrama" viewBox="0 0 620 300" role="img"
+           aria-label="Árvore da heap: na raiz, Davi com chave nível zero; abaixo, Bruno com nível um e Carla com nível um; na terceira camada, Ana e Elias com nível três. Cada pai tem chave menor ou igual à dos filhos.">
+        <path class="aresta" d="M300,62 L190,112"/>
+        <path class="aresta" d="M330,62 L440,112"/>
+        <path class="aresta" d="M160,166 L100,216"/>
+        <path class="aresta" d="M215,166 L272,216"/>
+        <g class="nó ativo"><rect x="248" y="22" width="134" height="44" rx="5"/>
+          <text class="t" x="262" y="42">Davi · nível 0</text><text x="262" y="59">[0] · a raiz</text></g>
+        <g class="nó"><rect x="118" y="112" width="134" height="44" rx="5"/>
+          <text class="t" x="132" y="132">Bruno · nível 1</text><text x="132" y="149">[1]</text></g>
+        <g class="nó"><rect x="378" y="112" width="134" height="44" rx="5"/>
+          <text class="t" x="392" y="132">Carla · nível 1</text><text x="392" y="149">[2]</text></g>
+        <g class="nó"><rect x="34" y="216" width="134" height="44" rx="5"/>
+          <text class="t" x="48" y="236">Ana · nível 3</text><text x="48" y="253">[3]</text></g>
+        <g class="nó"><rect x="210" y="216" width="134" height="44" rx="5"/>
+          <text class="t" x="224" y="236">Elias · nível 3</text><text x="224" y="253">[4]</text></g>
+        <text class="rotulo-aresta" x="400" y="208">filhos de i: 2i+1 e 2i+2</text>
+        <text class="rotulo-aresta" x="400" y="228">pai de i: (i−1) ÷ 2</text>
+      </svg>
+      <p class="nota" style="margin-top:8px">A árvore é só uma leitura: a heap mora num <strong>array</strong>.
+      Diagrama original desta apresentação.</p>
+    </div>
+    <div>
+      <div class="cartao">
+        <span class="k">A invariante</span>
+        <h3>Pai ≤ filhos, e só isso</h3>
+        <p>A heap <strong>não</strong> mantém a lista inteira ordenada. Ela garante uma única coisa: ninguém
+        abaixo de você tem prioridade melhor que a sua.</p>
+        <p style="margin-bottom:0">Por isso o <strong>índice 0 é sempre o próximo a ser chamado</strong>,
+        e é por isso que consultar a fila custa tempo constante.</p>
+        <p class="nota"><code>domain/fila.py</code> · <code>heapq</code></p>
+      </div>
+      <div class="cartao" style="margin-top:13px">
+        <span class="k">Custo das operações</span>
+        <ul class="lista">
+          <li><strong>Inserir</strong> — O(log n)</li>
+          <li><strong>Retirar a raiz</strong> — O(log n)</li>
+          <li><strong>Ver quem é o próximo</strong> — O(1)</li>
+          <li class="nota">Uma lista ordenada custaria O(n) para inserir; uma lista comum, O(n) para achar o menor.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s5" aria-label="Slide 5: inserção na heap, ilustração interativa">
+  <p class="olho">Inserção na heap · ilustração interativa</p>
+  <h2>O Davi entra no fim do array e sobe até a raiz.</h2>
+  <hr class="regua">
+  <div class="aviso lab" style="margin-bottom:13px">
+    <strong>Isto é uma ilustração</strong> embutida no slide: réplica em JavaScript da classificação de
+    <code>domain/prioridade.py</code>, feita para mostrar a inserção. <strong>A demonstração do projeto é ao vivo,
+    no simulador em Streamlit</strong> — slide 13. Inserir ou retirar a raiz custa <strong>O(log n)</strong>,
+    porque o ajuste percorre no máximo a altura da árvore.
+  </div>
+  <div class="sim" id="sim">
+    <div class="sim-cab">
+      <b>Mesa receptora · Seção 0042 (fictícia)</b>
+      <span class="tagsim">Simulação</span>
+      <span class="mini">Réplica em JavaScript da classificação de <code style="background:none;border:0;color:#F2E9D5">domain/prioridade.py</code> — estado só na memória do navegador</span>
+    </div>
+    <div class="sim-corpo">
+      <div>
+        <div class="visor">
+          <div class="rot">Idade declarada</div>
+          <div class="val" id="visor-val">--</div>
+          <div class="msg" id="visor-msg">Digite a idade e escolha as condições. Depois, Confirmar.</div>
+        </div>
+        <div class="teclado" id="teclado">
+          <button type="button" data-d="1" aria-label="Dígito 1">1</button>
+          <button type="button" data-d="2" aria-label="Dígito 2">2</button>
+          <button type="button" data-d="3" aria-label="Dígito 3">3</button>
+          <button type="button" data-d="4" aria-label="Dígito 4">4</button>
+          <button type="button" data-d="5" aria-label="Dígito 5">5</button>
+          <button type="button" data-d="6" aria-label="Dígito 6">6</button>
+          <button type="button" data-d="7" aria-label="Dígito 7">7</button>
+          <button type="button" data-d="8" aria-label="Dígito 8">8</button>
+          <button type="button" data-d="9" aria-label="Dígito 9">9</button>
+          <button type="button" data-d="0" aria-label="Dígito 0">0</button>
+          <button type="button" class="corr" id="b-corr" aria-label="Corrigir último dígito">Corrigir</button>
+          <button type="button" class="conf" id="b-conf" aria-label="Confirmar e entrar na fila">Confirmar ✓</button>
+        </div>
+        <div class="chips" id="chips" role="group" aria-label="Condições de preferência declaradas">
+          <button type="button" class="chip" data-c="GESTANTE" aria-pressed="false">Gestante (XII)</button>
+          <button type="button" class="chip" data-c="DEFICIENCIA" aria-pressed="false">Deficiência (VII)</button>
+          <button type="button" class="chip" data-c="MOBILIDADE" aria-pressed="false">Mobilidade reduzida (VIII)</button>
+          <button type="button" class="chip" data-c="CRIANCA" aria-pressed="false">Criança de colo (XIV)</button>
+          <button type="button" class="chip" data-c="DOADOR" aria-pressed="false">Doador c/ comprovante (XV)</button>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn amb" id="b-chamar" type="button">Chamar próximo</button>
+          <button class="btn" id="b-reiniciar" type="button">Reiniciar demonstração</button>
+        </div>
+      </div>
+      <div>
+        <div class="grade g2" style="gap:14px">
+          <div>
+            <span class="k">Fila — ordem efetiva (<span id="n-fila">0</span>)</span>
+            <div class="fila-vis" id="fila-vis"><p class="nota" style="margin:0">Fila vazia. Confirme alguém no teclado.</p></div>
+            <span class="k" style="margin-top:11px">Array interno da heap</span>
+            <div class="heap-arr" id="heap-arr"></div>
+            <p class="nota">O array <strong>não</strong> é a ordem de atendimento: a heap só garante que cada pai
+            tem chave menor ou igual à dos filhos (índices 2i+1 e 2i+2).</p>
+          </div>
+          <div>
+            <span class="k">Última decisão</span>
+            <div class="aviso" id="decisao" aria-live="polite" style="min-height:76px">
+              <span class="nota">Nenhuma chamada ainda.</span>
+            </div>
+            <span class="k" style="margin-top:11px">Apuração demonstrativa — atendidos por classe</span>
+            <table class="apur">
+              <thead><tr><th>Classe</th><th style="text-align:right">Atendidos</th><th style="text-align:right">Espera máx.</th></tr></thead>
+              <tbody id="apur-body">
+                <tr><td>Mais de 80 anos</td><td class="n" data-ap="0">0</td><td class="n" data-ap="e0">—</td></tr>
+                <tr><td>Preferencial</td><td class="n" data-ap="1">0</td><td class="n" data-ap="e1">—</td></tr>
+                <tr><td>Doador(a) de sangue</td><td class="n" data-ap="2">0</td><td class="n" data-ap="e2">—</td></tr>
+                <tr><td>Comum</td><td class="n" data-ap="3">0</td><td class="n" data-ap="e3">—</td></tr>
+              </tbody>
+            </table>
+            <p class="nota">Totais calculados a partir das chamadas desta simulação. Nenhuma escolha de voto
+            existe aqui — a apuração é de <strong>atendimentos</strong>, não de votos.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="nota" style="margin-top:10px"><strong>Chave usada:</strong> <code>(classe, chegada, seq)</code> — classe 0 = mais de 80 anos (§ 3º);
+  1 = demais preferências dos incisos I–XIV; 2 = doadores com comprovante válido (§ 5º); 3 = sem preferência.
+  “Chegada” aqui é a ordem em que você confirmou cada pessoa.</p>
+</section>
+
+<section class="slide" id="s6" aria-label="Slide 6: arquitetura">
   <p class="olho">Arquitetura</p>
   <h2>Quem decide, quem desenha e quem guarda a prova são partes diferentes.</h2>
   <hr class="regua">
@@ -467,10 +681,48 @@ img.so-impressao,.so-impressao{display:none!important}
   </div>
 </section>
 
-<!-- ========================= 4 · FLUXO ========================= -->
-<section class="slide" id="s4" aria-label="Slide 4: fluxo do eleitor">
-  <p class="olho">Fluxo</p>
-  <h2>Da chegada ao comprovante: sete estados, e a prioridade atua em um só.</h2>
+<section class="slide" id="s7" aria-label="Slide 7: as duas heaps">
+  <p class="olho">O erro clássico da arguição</p>
+  <h2>São duas heaps: uma decide <em>quando</em>, a outra decide <em>quem</em>.</h2>
+  <hr class="regua">
+  <div class="grade g2">
+    <div class="cartao">
+      <span class="k">Agenda de eventos</span>
+      <h3>Decide <em>quando</em> algo acontece</h3>
+      <p>Ordena <strong>eventos</strong> pela chave <code>(instante, tipo, seq)</code>: uma chegada,
+      o fim de uma identificação, a liberação de um posto, um incidente.</p>
+      <p>O motor retira o próximo evento, move o relógio para aquele instante e aplica a mudança.</p>
+      <p class="nota" style="margin-bottom:0"><code>application/eventos.py</code></p>
+    </div>
+    <div class="cartao">
+      <span class="k">Fila de prioridade</span>
+      <h3>Decide <em>quem</em> será chamado</h3>
+      <p>Ordena <strong>pessoas</strong> pela chave <code>(nível, chegada, seq)</code> — a do slide 3.</p>
+      <p>Só é consultada quando um posto fica livre. Fora desse instante, a ordem da heap não é usada
+      para nada.</p>
+      <p class="nota" style="margin-bottom:0"><code>domain/fila.py</code></p>
+    </div>
+  </div>
+  <div class="grade g-7-5" style="margin-top:16px">
+    <div class="cartao">
+      <span class="k">O ponto exato em que as duas se encontram</span>
+      <pre class="cod"><span class="cm"># application/motor.py · _tentar_admitir()</span>
+<span class="kw">if</span> <span class="kw">not</span> secao.posto_identificacao.livre <span class="kw">or</span> len(fila) == <span class="st">0</span>:
+    <span class="kw">return</span> <span class="st">False</span>
+selecao = self.politica.selecionar(fila, eleitores, agora)</pre>
+      <p class="nota" style="margin-top:9px">A agenda levou o relógio até aqui. Só agora a fila é perguntada.</p>
+    </div>
+    <div class="aviso">
+      <strong>Sem preempção.</strong> Se alguém com prioridade chega enquanto a urna está ocupada,
+      quem já está votando <strong>termina normalmente</strong>. Interromper violaria o sigilo e só
+      deslocaria a espera para outra pessoa.
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s8" aria-label="Slide 8: retorno com documento">
+  <p class="olho">Retorno com documento</p>
+  <h2>Quem sai para buscar o documento mantém o grupo e volta para o fim dele.</h2>
   <hr class="regua">
   <div class="etapas" id="etapas">
     <div class="etapa" data-et="0"><b>1 · Chegada</b><span>Entra na fila com uma chave</span></div>
@@ -497,112 +749,173 @@ img.so-impressao,.so-impressao{display:none!important}
     </div>
     <div>
       <div class="cartao">
-        <span class="k">O ponto em que a prioridade age</span>
-        <pre class="cod"><span class="cm"># application/motor.py · _tentar_admitir()</span>
-<span class="kw">if</span> <span class="kw">not</span> secao.posto_identificacao.livre <span class="kw">or</span> len(fila) == <span class="st">0</span>:
-    <span class="kw">return</span> <span class="st">False</span>
-selecao = self.politica.selecionar(fila, eleitores, agora)
-...
-self._auditar(<span class="st">"SAIDA_FILA"</span>, justificativa, e, ...,
-              chave=list(entrada.chave), espera_min=...,
-              ordem_fila=[x.eleitor_id <span class="kw">for</span> x <span class="kw">in</span> fila.ordem_efetiva()[:<span class="st">30</span>]])</pre>
-        <p class="nota" style="margin-top:9px">A fila só é consultada quando o <strong>posto de identificação está livre</strong>.
-        Fora desse instante, a ordem da heap não importa.</p>
+        <span class="k">O que acontece na etapa 4</span>
+        <h3>Sai, busca, volta — e não perde o grupo</h3>
+        <ul class="lista">
+          <li>Sem documento com foto aceito, a pessoa é registrada como <code>AUSENTE</code> e sai da seção
+          (art. 131).</li>
+          <li>Ao voltar, é <strong>reclassificada com o mesmo nível de prioridade</strong> de antes —
+          o grupo não muda.</li>
+          <li>Dentro desse grupo, ela entra <strong>no fim</strong>: a chegada registrada é a do retorno.</li>
+          <li>Quem não volta até o encerramento é encaminhada ao cartório, e isso também fica registrado.</li>
+        </ul>
+        <p class="nota" style="margin-top:9px"><code>motor._ev_fim_identificacao</code> ·
+        <code>_sair_buscar_documento</code></p>
       </div>
       <div class="aviso" style="margin-top:12px">
-        <strong>Sem preempção.</strong> Ninguém é interrompido na cabine para dar lugar a quem tem preferência.
-        Isso violaria o sigilo e só deslocaria a espera.
+        <strong>Por que não volta para o fim da fila inteira?</strong> Porque a preferência é um direito da
+        pessoa, não uma senha que se perde. Perder o nível ao buscar um documento puniria exatamente
+        quem a norma quis proteger.
       </div>
     </div>
   </div>
 </section>
 
-<!-- ========================= 5 · DEMONSTRAÇÃO ========================= -->
-<section class="slide" id="s5" aria-label="Slide 5: demonstração interativa">
-  <p class="olho">Demonstração</p>
-  <h2>Monte uma fila fictícia e veja a heap decidir.</h2>
+<section class="slide" id="s9" aria-label="Slide 9: starvation e políticas de mitigação">
+  <p class="olho">Starvation</p>
+  <h2>Duas políticas para estudar a espera prolongada — e nenhuma delas é procedimento eleitoral.</h2>
   <hr class="regua">
-  <div class="sim" id="sim">
-    <div class="sim-cab">
-      <b>Mesa receptora · Seção 0042 (fictícia)</b>
-      <span class="tagsim">Simulação</span>
-      <span class="mini">Réplica em JavaScript da classificação de <code style="background:none;border:0;color:#F2E9D5">domain/prioridade.py</code> — estado só na memória do navegador</span>
+  <div class="grade g3">
+    <div class="cartao">
+      <span class="k">O problema</span>
+      <h3>Prioridade estrita adia indefinidamente</h3>
+      <p>Enquanto continuarem chegando pessoas com preferência, o grupo comum é empurrado para trás
+      a cada nova chamada.</p>
+      <p style="margin-bottom:0">Não é um defeito do código: é o que a regra determina, levada ao pé da letra.</p>
     </div>
-    <div class="sim-corpo">
-      <div>
-        <div class="visor">
-          <div class="rot">Idade declarada</div>
-          <div class="val" id="visor-val">--</div>
-          <div class="msg" id="visor-msg">Digite a idade e escolha as condições. Depois, Confirmar.</div>
-        </div>
-        <div class="teclado" id="teclado">
-          <button type="button" data-d="1" aria-label="Dígito 1">1</button>
-          <button type="button" data-d="2" aria-label="Dígito 2">2</button>
-          <button type="button" data-d="3" aria-label="Dígito 3">3</button>
-          <button type="button" data-d="4" aria-label="Dígito 4">4</button>
-          <button type="button" data-d="5" aria-label="Dígito 5">5</button>
-          <button type="button" data-d="6" aria-label="Dígito 6">6</button>
-          <button type="button" data-d="7" aria-label="Dígito 7">7</button>
-          <button type="button" data-d="8" aria-label="Dígito 8">8</button>
-          <button type="button" data-d="9" aria-label="Dígito 9">9</button>
-          <button type="button" data-d="0" aria-label="Dígito 0">0</button>
-          <button type="button" class="corr" id="b-corr" aria-label="Corrigir último dígito">Corrigir</button>
-          <button type="button" class="conf" id="b-conf" aria-label="Confirmar e entrar na fila">Confirmar ✓</button>
-        </div>
-        <div class="chips" id="chips" role="group" aria-label="Condições de preferência declaradas">
-          <button type="button" class="chip" data-c="GESTANTE" aria-pressed="false">Gestante (XII)</button>
-          <button type="button" class="chip" data-c="DEFICIENCIA" aria-pressed="false">Deficiência (VII)</button>
-          <button type="button" class="chip" data-c="MOBILIDADE" aria-pressed="false">Mobilidade reduzida (VIII)</button>
-          <button type="button" class="chip" data-c="CRIANCA" aria-pressed="false">Criança de colo (XIV)</button>
-          <button type="button" class="chip" data-c="DOADOR" aria-pressed="false">Doador c/ comprovante (XV)</button>
-        </div>
-        <div style="display:flex;gap:7px;flex-wrap:wrap">
-          <button class="btn amb" id="b-chamar" type="button">Chamar próximo</button>
-          <button class="btn" id="b-reiniciar" type="button">Reiniciar demonstração</button>
-        </div>
+    <div class="cartao">
+      <span class="k">Experimento 1 <span class="sel neg">laboratório</span></span>
+      <h3>Aging</h3>
+      <p>A prioridade <strong>aumenta conforme o tempo de espera</strong>. A cada 15 minutos parados,
+      a pessoa ganha um degrau na chave.</p>
+      <p style="margin-bottom:0">Efeito: o grupo comum para de ser adiado — ao custo dos preferenciais.</p>
+      <p class="nota"><code>domain/politicas.py · PoliticaAging</code></p>
+    </div>
+    <div class="cartao">
+      <span class="k">Experimento 2 <span class="sel neg">laboratório</span></span>
+      <h3>Cotas</h3>
+      <p>A cada <strong>k = 3</strong> atendimentos preferenciais, uma vaga é <strong>reservada</strong>
+      para quem seria adiado.</p>
+      <p style="margin-bottom:0">Efeito: a espera não some — ela muda de grupo.</p>
+      <p class="nota"><code>domain/politicas.py · PoliticaCotas</code></p>
+    </div>
+  </div>
+  <div class="aviso lab" style="margin-top:18px">
+    <strong>Aging e cotas são experimentos do simulador, sem validade eleitoral.</strong> Servem para
+    discutir <em>fairness</em> em sala, não para propor mudança de procedimento. A interface marca em
+    laranja e escreve “sem validade eleitoral” toda vez que uma delas está ligada.
+  </div>
+</section>
+
+<section class="slide" id="s10" aria-label="Slide 10: comparação dos resultados, mostrada no simulador">
+  <p class="olho">No simulador · visão 4 · Resultados</p>
+  <h2>Mesmas chegadas, políticas diferentes: a comparação roda ao vivo.</h2>
+  <hr class="regua">
+  <div class="ponteiro" style="margin-bottom:16px">
+    <span class="k">Mostrar ao vivo em</span>
+    <span class="onde">Visão 4 · Resultados → aba “Starvation e políticas” → botão <em>Rodar comparação</em></span>
+    <div class="passo"><b>01</b><span>Rode a comparação e leia a coluna do <strong>grupo comum</strong>: 109 minutos com prioridade estrita.</span></div>
+    <div class="passo"><b>02</b><span>Aponte a linha do <strong>aging</strong>: cai para cerca de 85 — e, na coluna ao lado, a espera dos <strong>preferenciais sobe</strong>.</span></div>
+    <div class="passo"><b>03</b><span>Diga em voz alta: a mesma carga de chegadas foi usada nas quatro variantes, senão a comparação não valeria.</span></div>
+  </div>
+  <div class="grade g-7-5">
+    <div>
+      <table class="tab">
+        <caption class="nota" style="text-align:left;margin-bottom:7px">
+          <strong>Tabela de referência</strong> — use só se o simulador não abrir. Cenário <code>demo_7min</code>,
+          seed <code>2026</code>, mesma carga nas quatro variantes (56 pessoas). Espera em minutos.
+          Execução de 30/11/2026 via <code>python scripts/gerar_exemplos.py</code>.</caption>
+        <thead><tr><th>Variante</th><th style="text-align:right">Comum máx.</th><th style="text-align:right">Pref. máx.</th>
+          <th style="text-align:right">Doador máx.</th><th style="text-align:right">80+ máx.</th></tr></thead>
+        <tbody>
+          <tr class="destaque"><td>Regras eleitorais <span class="sel ok">real</span></td>
+            <td class="n">109,3</td><td class="n">47,6</td><td class="n">98,9</td><td class="n">2,3</td></tr>
+          <tr><td>+ mitigação operacional <span class="sel ok">real</span></td>
+            <td class="n">98,8</td><td class="n">37,1</td><td class="n">88,4</td><td class="n">2,3</td></tr>
+          <tr><td>LAB: aging (15 min) <span class="sel neg">laboratório</span></td>
+            <td class="n">84,7</td><td class="n">85,6</td><td class="n">66,1</td><td class="n">2,3</td></tr>
+          <tr><td>LAB: cotas (k=3) <span class="sel neg">laboratório</span></td>
+            <td class="n">104,0</td><td class="n">65,0</td><td class="n">117,1</td><td class="n">2,3</td></tr>
+        </tbody>
+      </table>
+      <div class="aviso lab" style="margin-top:14px">
+        <strong>Aging e cotas não são procedimento eleitoral.</strong> São hipóteses de laboratório para discutir
+        <em>fairness</em>. A interface marca em laranja e escreve “sem validade eleitoral” sempre que estão ativas.
+        O trade-off aparece no número: o aging derruba a espera do grupo comum de 109,3 para 84,7 min,
+        <strong>mas piora a dos preferenciais de 47,6 para 85,6</strong>.
       </div>
-      <div>
-        <div class="grade g2" style="gap:14px">
-          <div>
-            <span class="k">Fila — ordem efetiva (<span id="n-fila">0</span>)</span>
-            <div class="fila-vis" id="fila-vis"><p class="nota" style="margin:0">Fila vazia. Confirme alguém no teclado.</p></div>
-            <span class="k" style="margin-top:11px">Array interno da heap</span>
-            <div class="heap-arr" id="heap-arr"></div>
-            <p class="nota">O array <strong>não</strong> é a ordem de atendimento: a heap só garante que cada pai
-            tem chave menor ou igual à dos filhos (índices 2i+1 e 2i+2).</p>
-          </div>
-          <div>
-            <span class="k">Última decisão</span>
-            <div class="aviso" id="decisao" aria-live="polite" style="min-height:76px">
-              <span class="nota">Nenhuma chamada ainda.</span>
-            </div>
-            <span class="k" style="margin-top:11px">Apuração demonstrativa — atendidos por classe</span>
-            <table class="apur">
-              <thead><tr><th>Classe</th><th style="text-align:right">Atendidos</th><th style="text-align:right">Espera máx.</th></tr></thead>
-              <tbody id="apur-body">
-                <tr><td>Mais de 80 anos</td><td class="n" data-ap="0">0</td><td class="n" data-ap="e0">—</td></tr>
-                <tr><td>Preferencial</td><td class="n" data-ap="1">0</td><td class="n" data-ap="e1">—</td></tr>
-                <tr><td>Doador(a) de sangue</td><td class="n" data-ap="2">0</td><td class="n" data-ap="e2">—</td></tr>
-                <tr><td>Comum</td><td class="n" data-ap="3">0</td><td class="n" data-ap="e3">—</td></tr>
-              </tbody>
-            </table>
-            <p class="nota">Totais calculados a partir das chamadas desta simulação. Nenhuma escolha de voto
-            existe aqui — a apuração é de <strong>atendimentos</strong>, não de votos.</p>
-          </div>
-        </div>
+    </div>
+    <div>
+      <div class="cartao">
+        <span class="k">Por que a comparação é válida</span>
+        <h3>A mesma carga nas quatro variantes</h3>
+        <p>As chegadas são geradas uma vez, a partir da seed <code>2026</code>, e <strong>reaproveitadas
+        em todas as políticas</strong>. O que muda entre as linhas é só a regra de seleção.</p>
+        <p style="margin-bottom:0">Sem isso, a diferença nos números poderia ser só sorte na chegada
+        das pessoas.</p>
+        <p class="nota"><code>scripts/gerar_exemplos.py</code></p>
+      </div>
+      <div class="cartao" style="margin-top:13px">
+        <span class="k">Leitura honesta do resultado</span>
+        <p style="margin-bottom:0">Nenhuma das políticas elimina a espera: elas <strong>redistribuem</strong>.
+        O aging alivia o grupo comum e pesa nos preferenciais; as cotas empurram a espera para os doadores.</p>
       </div>
     </div>
   </div>
-  <p class="nota" style="margin-top:10px"><strong>Chave usada:</strong> <code>(classe, chegada, seq)</code> — classe 0 = mais de 80 anos (§ 3º);
-  1 = demais preferências dos incisos I–XIV; 2 = doadores com comprovante válido (§ 5º); 3 = sem preferência.
-  “Chegada” aqui é a ordem em que você confirmou cada pessoa.</p>
 </section>
 
-<!-- ========================= 6 · REGISTRO E AUDITORIA ========================= -->
-<section class="slide" id="s6" aria-label="Slide 6: registro e auditoria">
-  <p class="olho">Registro e apuração</p>
-  <h2>Cada chamada vira uma linha de SQL que não pode ser alterada em silêncio.</h2>
+<section class="slide" id="s11" aria-label="Slide 11: espera observada, mostrada no simulador">
+  <p class="olho">No simulador · visão 2 · Ao vivo</p>
+  <h2>Quem ainda está na fila também entra na conta.</h2>
   <hr class="regua">
+  <div class="grade g-7-5">
+    <div>
+      <div class="ponteiro">
+        <span class="k">Mostrar ao vivo em</span>
+        <span class="onde">Visão 2 · Ao vivo → painel “Quem está esperando”</span>
+        <div class="passo"><b>01</b><span>Aponte uma pessoa que ainda não foi chamada e leia o tempo dela na coluna de espera.</span></div>
+        <div class="passo"><b>02</b><span>Mostre que esse mesmo tempo já aparece nas métricas, em <em>Resultados → Métricas e SLA</em>.</span></div>
+      </div>
+      <div class="cartao" style="margin-top:14px">
+        <span class="k">Por que isso importa</span>
+        <h3>É um limite inferior, nunca um número otimista</h3>
+        <p>Se uma pessoa já esperou <strong>40 minutos</strong> e ainda não foi chamada, esses 40 minutos
+        entram como a <strong>espera observada até aquele ponto</strong> — a espera real só pode ser maior.</p>
+        <p style="margin-bottom:0">Excluir quem ainda espera deixaria a estatística bonita
+        <strong>justamente quando há starvation</strong>, que é o caso que queremos enxergar.</p>
+        <p class="nota"><code>application/metricas.py</code></p>
+      </div>
+    </div>
+    <div>
+      <div class="cartao">
+        <span class="k">SLA acadêmico adotado</span>
+        <ul class="lista">
+          <li>Preferenciais: <strong>15 min</strong></li>
+          <li>Sem preferência: <strong>30 min</strong></li>
+          <li>Alerta de starvation: <strong>45 min</strong></li>
+        </ul>
+        <p class="nota" style="margin-top:8px">Metas definidas pelo grupo em <code>application/config.py</code>.
+        <strong>Não são metas oficiais da Justiça Eleitoral.</strong></p>
+      </div>
+      <div class="aviso" style="margin-top:13px">
+        A projeção da fila considera o <strong>instante atual</strong>, sem supor novas chegadas.
+        Ela não é uma promessa da ordem futura.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s12" aria-label="Slide 12: auditoria SQL">
+  <p class="olho">No simulador · visão 4 · Resultados</p>
+  <h2>Cada entrada e saída vira um registro em SQL — e dá para consultar na hora.</h2>
+  <hr class="regua">
+  <div class="ponteiro" style="margin-bottom:16px">
+    <span class="k">Mostrar ao vivo em</span>
+    <span class="onde">Visão 4 · Resultados → aba “Auditoria SQL”</span>
+    <div class="passo"><b>01</b><span>Mostre uma linha <code>SAIDA_FILA</code>: quem foi chamado, <strong>qual chave foi usada</strong> e quem ficou esperando.</span></div>
+    <div class="passo"><b>02</b><span>Botão <strong>Verificar cadeia de hash</strong> — os registros são ligados por hashes, o que ajuda a identificar alterações no histórico.</span></div>
+    <div class="passo"><b>03</b><span>Mostre a <strong>âncora externa</strong> do último hash e o botão <strong>Validar importação</strong> em banco vazio.</span></div>
+  </div>
   <div class="grade g-5-7">
     <div>
       <div class="cartao">
@@ -650,63 +963,54 @@ self._auditar(<span class="st">"SAIDA_FILA"</span>, justificativa, e, ...,
   </div>
 </section>
 
-<!-- ========================= 7 · STARVATION ========================= -->
-<section class="slide" id="s7" aria-label="Slide 7: starvation e comparação de políticas">
-  <p class="olho">O resultado medido</p>
-  <h2>A regra legal é justa com quem tem preferência — e dura com quem não tem.</h2>
+<section class="slide" id="s13" aria-label="Slide 13: demonstração ao vivo no simulador Streamlit">
+  <p class="olho">Demonstração ao vivo · 7 minutos</p>
+  <h2>Agora no simulador de verdade: Python, SQLite e a cena do projeto.</h2>
   <hr class="regua">
   <div class="grade g-7-5">
     <div>
-      <table class="tab">
-        <caption class="nota" style="text-align:left;margin-bottom:7px">
-          Cenário <code>demo_7min</code>, seed <code>2026</code>, <strong>mesma carga</strong> nas quatro variantes
-          (56 pessoas). Espera em minutos. Execução de 30/11/2026 via <code>python scripts/gerar_exemplos.py</code>.</caption>
-        <thead><tr><th>Variante</th><th style="text-align:right">Comum máx.</th><th style="text-align:right">Pref. máx.</th>
-          <th style="text-align:right">Doador máx.</th><th style="text-align:right">80+ máx.</th></tr></thead>
+      <div class="cartao">
+        <span class="k">Abrir o simulador</span>
+        <pre class="cod"><span class="cm"># na raiz do repositório, com a .venv ativa</span>
+streamlit run app.py
+<span class="cm"># abre em</span> http://localhost:8501</pre>
+        <p class="nota" style="margin-top:9px">Navegador em tela cheia (<kbd>F11</kbd>), <strong>Modo apresentação</strong>
+        ligado, visão <strong>1 · Entenda a fila</strong> no exemplo inicial. Cenário <code>demo_7min</code>,
+        seed <code>2026</code>, regras eleitorais — carregado por <strong>⟳ Recomeçar demo</strong>.</p>
+      </div>
+      <table class="tab" style="margin-top:14px">
+        <caption class="nota" style="text-align:left;margin-bottom:7px">Sequência medida em ensaio técnico
+        (10/11/2026) e reproduzida em 30/11/2026. Mesma seed, mesmos cliques, mesmo resultado.</caption>
+        <thead><tr><th>Quem opera</th><th>Onde</th><th>O que mostra</th></tr></thead>
         <tbody>
-          <tr class="destaque"><td>Regras eleitorais <span class="sel ok">real</span></td>
-            <td class="n">109,3</td><td class="n">47,6</td><td class="n">98,9</td><td class="n">2,3</td></tr>
-          <tr><td>+ mitigação operacional <span class="sel ok">real</span></td>
-            <td class="n">98,8</td><td class="n">37,1</td><td class="n">88,4</td><td class="n">2,3</td></tr>
-          <tr><td>LAB: aging (15 min) <span class="sel neg">laboratório</span></td>
-            <td class="n">84,7</td><td class="n">85,6</td><td class="n">66,1</td><td class="n">2,3</td></tr>
-          <tr><td>LAB: cotas (k=3) <span class="sel neg">laboratório</span></td>
-            <td class="n">104,0</td><td class="n">65,0</td><td class="n">117,1</td><td class="n">2,3</td></tr>
+          <tr class="destaque"><td><strong>Murilo</strong></td><td>Visão <strong>2 · Ao vivo</strong><br><span class="nota">⟳ Recomeçar demo</span></td>
+            <td><strong>1º clique</strong> 08:01, Ubiratã, fila vazia · <strong>9º</strong> 08:22, Iara (E-0020) <em>passou à frente</em> · <strong>12º</strong> Xênia, mobilidade reduzida, à frente de uma doadora</td></tr>
+          <tr><td><strong>Ricardo Henrique</strong></td><td>Visão <strong>3 · Algoritmo</strong></td>
+            <td>Aba <em>Heap agora: array × atendimento</em> — as duas tabelas não são a mesma lista · aba <em>Código em execução</em>: a linha de <code>politicas.py</code> e a <strong>chave da seleção</strong></td></tr>
+          <tr><td><strong>Pedro Henrique</strong></td><td>Visão <strong>4 · Resultados</strong></td>
+            <td>Aba <em>Starvation e políticas</em> → <strong>Rodar comparação</strong> · aba <em>Auditoria SQL</em> → <strong>Verificar cadeia de hash</strong> e <strong>Validar importação</strong></td></tr>
         </tbody>
       </table>
-      <div class="aviso lab" style="margin-top:14px">
-        <strong>Aging e cotas não são procedimento eleitoral.</strong> São hipóteses de laboratório para discutir
-        <em>fairness</em>. A interface marca em laranja e escreve “sem validade eleitoral” sempre que estão ativas.
-        O trade-off aparece no número: o aging derruba a espera do grupo comum de 109,3 para 84,7 min,
-        <strong>mas piora a dos preferenciais de 47,6 para 85,6</strong>.
-      </div>
     </div>
     <div>
-      <div class="cartao">
-        <span class="k">Por que o número é honesto</span>
-        <h3>Quem ainda espera entra na conta</h3>
-        <p>As estatísticas incluem quem <em>ainda não foi chamado</em>, usando a espera observada até agora —
-        um limite inferior da espera real.</p>
-        <p style="margin-bottom:0">Excluir essas pessoas deixaria os números artificialmente bons
-        <strong>justamente quando há starvation</strong>.</p>
-        <p class="nota"><code>application/metricas.py</code></p>
+      <figure>
+        <img class="foto" src="media/ui-visao3-algoritmo.png" alt="Visão Algoritmo do simulador: duas tabelas lado a lado, a heap como está na memória e a ordem efetiva de atendimento, com o trecho de código da política em execução e a chave da seleção destacada.">
+        <figcaption>Visão <strong>3 · Algoritmo</strong> do aplicativo, capturada em 30/11/2026. É esta tela que o
+        Ricardo abre ao vivo — a captura serve de plano B se o projetor falhar.</figcaption>
+      </figure>
+      <div class="aviso" style="margin-top:13px">
+        <strong>Se algo travar:</strong> <strong>⟳ Recomeçar demo</strong> devolve o estado e os mesmos cliques
+        repetem o resultado. Sem o Streamlit, <code>python scripts/gerar_exemplos.py</code> imprime a comparação
+        e <code>media/demo-secao8bit.gif</code> mostra a cena gravada.
       </div>
-      <div class="cartao" style="margin-top:13px">
-        <span class="k">SLA acadêmico adotado</span>
-        <ul class="lista">
-          <li>Preferenciais: <strong>15 min</strong></li>
-          <li>Sem preferência: <strong>30 min</strong></li>
-          <li>Alerta de starvation: <strong>45 min</strong></li>
-        </ul>
-        <p class="nota" style="margin-top:8px">Metas definidas pelo grupo em <code>application/config.py</code>.
-        <strong>Não são metas oficiais da Justiça Eleitoral.</strong></p>
-      </div>
+      <p class="nota" style="margin-top:11px">Momento extra, se sobrar tempo: o <strong>15º clique</strong> (09:05)
+      mostra a falha de urna programada, com a luz vermelha na cena e a indisponibilidade em
+      <em>Resultados → Métricas e SLA</em>.</p>
     </div>
   </div>
 </section>
 
-<!-- ========================= 8 · TESTES ========================= -->
-<section class="slide" id="s8" aria-label="Slide 8: testes e evidências">
+<section class="slide" id="s14" aria-label="Slide 14: testes">
   <p class="olho">Evidências</p>
   <h2>A explicação na tela não é um texto solto: ela bate com o registro SQL.</h2>
   <hr class="regua">
@@ -752,8 +1056,7 @@ self._auditar(<span class="st">"SAIDA_FILA"</span>, justificativa, e, ...,
   </div>
 </section>
 
-<!-- ========================= 9 · LIMITES ========================= -->
-<section class="slide" id="s9" aria-label="Slide 9: dificuldades, limitações e próximos passos">
+<section class="slide" id="s15" aria-label="Slide 15: limites do projeto">
   <p class="olho">Limites e próximos passos</p>
   <h2>O que travou, como resolvemos e o que fica para depois.</h2>
   <hr class="regua">
@@ -803,24 +1106,73 @@ self._auditar(<span class="st">"SAIDA_FILA"</span>, justificativa, e, ...,
   </div>
 </section>
 
+<section class="slide" id="s16" aria-label="Slide 16: arguição individual">
+  <p class="olho">Arguição individual</p>
+  <h2>Cada integrante explica a sua parte e mostra onde ela funciona no código.</h2>
+  <hr class="regua">
+  <div class="grade g-7-5">
+    <div>
+      <div class="cartao">
+        <span class="k">Quem responde o quê</span>
+        <ul class="lista">
+          <li><strong>Luis Eduardo</strong> — regras e classificação<br>
+            <span class="nota"><code>domain/prioridade.py</code> · incisos, limites etários, doadores</span></li>
+          <li><strong>Ricardo Henrique</strong> — heap e políticas<br>
+            <span class="nota"><code>domain/fila.py</code> · <code>politicas.py</code> · complexidade, array × ordem, por que o aging exige <code>reconstruir</code></span></li>
+          <li><strong>Murilo</strong> — motor de eventos<br>
+            <span class="nota"><code>application/motor.py</code> · <code>eventos.py</code> · agenda × fila, onde a prioridade é aplicada, não preempção</span></li>
+          <li><strong>Pedro Henrique</strong> — auditoria SQL<br>
+            <span class="nota"><code>infrastructure/</code> · <code>auditoria.py</code> · rollback, consultas parametrizadas, limite do hash encadeado</span></li>
+          <li><strong>Brunno Otavyo</strong> — interface, explicações e testes<br>
+            <span class="nota"><code>ui/</code> · <code>explicacao.py</code> · <code>cena.js</code> · como a explicação não inventa, por que incluir quem ainda espera</span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="cartao">
+        <span class="k">Equipe</span>
+        <ul class="equipe" style="border-top:0;padding-top:0">
+          <li>Brunno Otavyo de Jesus Aguiar <span>12725192794</span></li>
+          <li>Luis Eduardo Barbosa de Menezes Junior <span>12723122413</span></li>
+          <li>Murilo Ribeiro de Lima <span>12723130019</span></li>
+          <li>Pedro Henrique Martins Mattos Paranhos Barreiros <span>1272319265</span></li>
+          <li>Ricardo Henrique da Rocha Silva <span>12723114666</span></li>
+        </ul>
+        <p class="disciplina">Simulador de filas de prioridade · Python 3.14 + Streamlit · 166 testes</p>
+      </div>
+      <div class="aviso lab" style="margin-top:13px">
+        <strong>Simulação acadêmica sem vínculo com a Justiça Eleitoral.</strong> Personagens e dados fictícios.
+        Nenhum CPF, título, biometria ou escolha de voto é coletado, modelado ou registrado.
+      </div>
+    </div>
+  </div>
+</section>
+
 </main>
+
+<!-- ========================= NOTAS DO APRESENTADOR ========================= -->
+<aside class="notas" id="notas" aria-label="Notas do apresentador" hidden>
+  <div class="notas-cab"><b id="notas-t">Notas</b><span class="nota">Tecle N para esconder</span></div>
+  <div class="notas-corpo" id="notas-corpo"></div>
+</aside>
 
 <!-- ========================= SUMÁRIO ========================= -->
 <div class="sumario" id="sumario" role="dialog" aria-modal="true" aria-label="Sumário dos slides">
   <p class="olho">Sumário</p>
-  <h2>SEÇÃO 8-BIT · 9 slides</h2>
+  <h2>SEÇÃO 8-BIT · 16 slides</h2>
   <ol id="sumario-lista"></ol>
   <button class="btn" id="fechar-sumario" type="button" style="margin-top:22px">Fechar (Esc)</button>
 </div>
 
-<div class="dica" id="dica">← → navega · S sumário · F tela cheia</div>
+<div class="dica" id="dica">← → navega · S sumário · N notas · F tela cheia</div>
 
 <nav class="barra" aria-label="Controles da apresentação">
   <button class="btn" id="b-sumario" type="button" aria-haspopup="dialog">☰ <span class="rotulo-btn">Sumário</span></button>
   <button class="btn" id="b-ant" type="button">◀ <span class="rotulo-btn">Anterior</span></button>
   <button class="btn" id="b-prox" type="button"><span class="rotulo-btn">Próximo</span> ▶</button>
+  <button class="btn" id="b-notas" type="button" aria-pressed="false">🗒 <span class="rotulo-btn">Notas</span></button>
   <button class="btn" id="b-tela" type="button">⛶ <span class="rotulo-btn">Tela cheia</span></button>
-  <span class="contador" id="contador" aria-live="polite">01 / 09</span>
+  <span class="contador" id="contador" aria-live="polite">01 / 16</span>
 </nav>
 
 <script>
@@ -833,9 +1185,30 @@ let atual = 0;
 const el = (id) => document.getElementById(id);
 const contador = el("contador"), progresso = el("progresso"), sumario = el("sumario");
 
-const TITULOS = ["Capa","Objetivo e requisitos","Componentes e arquitetura","Fluxo do eleitor",
-  "Demonstração interativa","Registro e auditoria","Starvation: o resultado medido",
-  "Testes e evidências","Limites e próximos passos"];
+const TITULOS = ["Capa","O problema da fila","Níveis e ordem de atendimento","Heap binária",
+  "Inserção na heap","Arquitetura","Duas heaps","Retorno com documento","Starvation e políticas",
+  "Comparação dos resultados","Espera observada","Auditoria SQL","Demonstração ao vivo",
+  "Testes","Limites do projeto","Arguição individual"];
+
+/* notas do apresentador: as falas enviadas ao grupo, literais, + a dica de operação */
+const NOTAS = [
+  ["Luis Eduardo","<p>“Olá, pessoal. Somos Luis Eduardo, Murilo, Ricardo Henrique, Pedro Henrique e Brunno Otavyo. Nosso projeto é a Seção 8-Bit, um simulador acadêmico de filas de prioridade em uma seção eleitoral. Usamos personagens fictícios e simulamos apenas o atendimento.”</p>"],
+  ["Luis Eduardo","<p>“Em uma fila comum, quem chega primeiro é chamado primeiro. Na situação que a gente simulou, algumas pessoas têm preferência. Se continuarem chegando pessoas com prioridade, quem está no grupo comum pode ser adiado várias vezes. Esse problema é chamado de starvation.”</p>"],
+  ["Luis Eduardo","<p>“O sistema compara primeiro o nível de prioridade. Dentro do mesmo nível, vale o horário de chegada. Se o horário empatar, a sequência de entrada desempata. É assim que uma pessoa com mais de 80 anos pode chegar depois e ser chamada antes.”</p><p class=\"dica-nota\">Aponte a tabela dos quatro níveis e, depois, o exemplo Ana / Bruno / Davi à direita. <strong>Passa para o Ricardo.</strong></p>"],
+  ["Ricardo Henrique","<p>“A gente usou uma heap binária para organizar a fila. Nela, cada pai tem uma chave menor ou igual à dos filhos. Isso garante que a pessoa com a melhor prioridade fique na raiz, pronta para ser chamada.”</p><p class=\"dica-nota\">Aponte a raiz do diagrama (Davi) e uma dupla pai/filho qualquer.</p>"],
+  ["Ricardo Henrique","<p>“Vou adicionar o Davi, que tem mais de 80 anos. Ele entra no fim do array e vai subindo enquanto tem prioridade sobre quem está acima. Quando chega à raiz, vira o próximo da fila. Inserir ou retirar a raiz custa O de log n, porque o ajuste percorre no máximo a altura da árvore.”</p><p class=\"dica-nota\"><strong>Faça ao vivo no painel:</strong> digite <strong>8</strong>, <strong>5</strong> e <em>Confirmar</em>. Aponte o <strong>array interno</strong> mudando e a pessoa indo para o topo. Lembre que este painel é ilustração — o simulador vem no slide 13. <strong>Passa para o Murilo.</strong></p>"],
+  ["Murilo","<p>“O domínio guarda as regras de atendimento. O motor em Python controla o tempo e executa os eventos. A interface mostra o que aconteceu, e o banco guarda o histórico para conferência.”</p><p class=\"dica-nota\">Clique nos blocos <em>Domínio</em>, <em>MotorSimulação</em>, <em>Interface</em> e <em>SQLite</em> enquanto fala cada um.</p>"],
+  ["Murilo","<p>“A agenda de eventos indica quando algo acontece, como uma chegada ou a liberação de um posto. A fila de prioridade indica quem será chamado quando o posto estiver livre. Se alguém com prioridade chega enquanto a urna está ocupada, a pessoa que já está votando termina normalmente.”</p><p class=\"dica-nota\">É a pergunta mais comum da banca: <strong>agenda = quando, fila = quem</strong>.</p>"],
+  ["Murilo","<p>“Se uma pessoa chega sem o documento necessário, ela pode sair para buscá-lo. Quando volta, mantém o grupo de prioridade e entra no fim desse grupo.”</p><p class=\"dica-nota\">O slide abre direto na <strong>etapa 4 · Identificação</strong>. Se quiser, ande pelas etapas com <em>Próxima etapa</em>. <strong>Passa para o Pedro.</strong></p>"],
+  ["Pedro Henrique","<p>“Para estudar a espera prolongada, testamos duas políticas. O aging aumenta a prioridade conforme o tempo de espera. As cotas reservam oportunidades de atendimento para grupos que seriam adiados. As duas são experimentos do simulador, sem validade eleitoral.”</p><p class=\"dica-nota\">Não pule a ressalva final — ela está escrita no slide de propósito.</p>"],
+  ["Pedro Henrique","<p>“Usamos as mesmas chegadas para comparar as políticas. Na simulação de referência, a espera máxima do grupo comum chegou a 109 minutos com prioridade estrita e caiu para cerca de 85 com aging. Ao mesmo tempo, aumentou a espera dos grupos preferenciais.”</p><p class=\"dica-nota\"><strong>Este slide é ponteiro: mostre no aplicativo.</strong> Visão 4 · Resultados → aba <em>Starvation e políticas</em> → botão <strong>Rodar comparação</strong>. A tabela do slide é só referência, caso o Streamlit não abra.</p>"],
+  ["Pedro Henrique","<p>“A gente mede também o tempo de quem ainda está na fila. Se uma pessoa já esperou 40 minutos e ainda não foi chamada, esses 40 minutos entram como a espera observada até aquele ponto.”</p><p class=\"dica-nota\"><strong>Ponteiro:</strong> visão 2 · Ao vivo → painel <em>Quem está esperando</em>. Aponte uma pessoa que ainda não foi chamada e leia o tempo dela.</p>"],
+  ["Pedro Henrique","<p>“Cada entrada e saída vira um registro em SQL. Dá para consultar quem foi chamado, qual chave foi usada e quem ficou esperando. Os registros são ligados por hashes, o que ajuda a identificar alterações no histórico.”</p><p class=\"dica-nota\"><strong>Ponteiro:</strong> visão 4 · Resultados → aba <em>Auditoria SQL</em>. Mostre uma linha <code>SAIDA_FILA</code>, depois <strong>Verificar cadeia de hash</strong> e <strong>Validar importação</strong>. <strong>Passa para o Murilo.</strong></p>"],
+  ["Murilo → Ricardo Henrique → Pedro Henrique","<p><span class=\"quem\">Murilo</span>“No primeiro clique, o Ubiratã é chamado. No nono, a Iara passa à frente porque tem mais de 80 anos. No décimo segundo, a Xênia, que tem mobilidade reduzida, é chamada antes de uma doadora. A justificativa aparece no cartão.”<span class=\"quem\">Ricardo Henrique</span>“Na aba Algoritmo, à esquerda está o array interno da heap. À direita está a cópia ordenada que mostra a sequência de atendimento. Na aba Código em execução, dá para ver a chave usada na seleção.”<span class=\"quem\">Pedro Henrique</span>“Na aba Resultados, vou rodar a comparação com a mesma carga. Depois, na Auditoria, vou verificar a cadeia de hashes e validar a importação do histórico em um banco vazio.”</p><p class=\"dica-nota\"><strong>7 minutos.</strong> Antes: <code>streamlit run app.py</code>, <strong>http://localhost:8501</strong>, F11, Modo apresentação ligado, <strong>⟳ Recomeçar demo</strong>. Pergunta da banca no meio dos cliques: anote e responda no slide 16. <strong>Depois volta ao deck, slide 14.</strong></p>"],
+  ["Brunno Otavyo","<p>“Um dos testes confere se a pessoa chamada, a chave e a justificativa exibidas na tela correspondem ao registro gravado no banco. Com o mesmo cenário e a mesma semente, a demonstração também repete a sequência de eventos.”</p><p class=\"dica-nota\">O teste é o <code>test_explicacao</code>. A captura ao lado é o 9º clique reproduzido em outro dia.</p>"],
+  ["Brunno Otavyo","<p>“O projeto simula uma única urna e usa dados fictícios. Um desafio foi o aging: como a prioridade muda com o tempo, precisamos recalcular as chaves e reconstruir a heap antes da seleção. Também usamos o estado de sessão e uma restrição no banco para evitar registros duplicados quando o Streamlit reexecuta o código.”</p>"],
+  ["Brunno Otavyo","<p>“Agora cada integrante pode explicar sua parte do projeto e mostrar onde ela funciona no código.”</p><p class=\"dica-nota\">Leia a lista ao lado em voz alta: Luis Eduardo — regras e classificação; Ricardo Henrique — heap e políticas; Murilo — motor de eventos; Pedro Henrique — auditoria SQL; Brunno Otavyo — interface, explicações e testes.</p>"],
+];
 
 function ir(n){
   n = Math.max(0, Math.min(total - 1, n));
@@ -849,8 +1222,24 @@ function ir(n){
   progresso.style.width = ((atual + 1) / total * 100) + "%";
   el("b-ant").disabled = atual === 0;
   el("b-prox").disabled = atual === total - 1;
+  pintarNotas();
   if (location.hash !== "#" + s.id) history.replaceState(null, "", "#" + s.id);
 }
+
+/* ---- notas do apresentador ---- */
+function pintarNotas(){
+  const d = NOTAS[atual];
+  if (!d) return;
+  el("notas-t").textContent = "Slide " + (atual + 1) + " \u00b7 " + TITULOS[atual];
+  el("notas-corpo").innerHTML = '<span class="quem">' + d[0] + "</span>" + d[1];
+}
+function alternarNotas(){
+  const n = el("notas");
+  const mostrar = n.hidden;
+  n.hidden = !mostrar;
+  el("b-notas").setAttribute("aria-pressed", mostrar ? "true" : "false");
+}
+el("b-notas").addEventListener("click", alternarNotas);
 
 el("b-ant").addEventListener("click", () => ir(atual - 1));
 el("b-prox").addEventListener("click", () => ir(atual + 1));
@@ -905,6 +1294,7 @@ document.addEventListener("keydown", (ev) => {
     case "Home": ev.preventDefault(); ir(0); break;
     case "End":  ev.preventDefault(); ir(total - 1); break;
     case "s": case "S": ev.preventDefault(); abrirSumario(); break;
+    case "n": case "N": ev.preventDefault(); alternarNotas(); break;
     case "f": case "F": ev.preventDefault(); el("b-tela").click(); break;
   }
 });
@@ -916,6 +1306,7 @@ setTimeout(() => { const d = el("dica"); if (d) d.style.opacity = "0"; }, 6000);
 (function(){
   const i = slides.findIndex(s => "#" + s.id === location.hash);
   ir(i >= 0 ? i : 0);
+  pintarNotas(); // ir() devolve cedo quando já estamos no slide 1
 })();
 
 /* ============================================================ DIAGRAMA (slide 3) */
@@ -942,8 +1333,9 @@ const NOS = {
         p:"Recebe o estado pronto e desenha. <strong>Não altera chaves, cotas, auditoria nem rastreamento</strong> — há teste de coerência verificando que a cena mostra exatamente a ordem efetiva da heap.",
         ar:["motor-cena","cena-ui"] }
 };
-const nosSvg = Array.from(document.querySelectorAll(".nó"));
-const arestas = Array.from(document.querySelectorAll(".aresta"));
+/* escopo no slide da arquitetura: o diagrama da heap (slide 4) é estático */
+const nosSvg = Array.from(document.querySelectorAll("#s6 .nó"));
+const arestas = Array.from(document.querySelectorAll("#s6 .aresta"));
 function mostrarNo(id){
   const d = NOS[id]; if (!d) return;
   nosSvg.forEach(n => n.classList.toggle("ativo", n.dataset.no === id));
@@ -1007,7 +1399,7 @@ function mostrarEtapa(i){
 el("et-ant").addEventListener("click", () => mostrarEtapa(etapa - 1));
 el("et-prox").addEventListener("click", () => mostrarEtapa(etapa + 1));
 etapasEl.forEach(e => e.addEventListener("click", () => mostrarEtapa(Number(e.dataset.et))));
-mostrarEtapa(0);
+mostrarEtapa(3); // abre na etapa 4 — identificação e retorno com documento (slide 8)
 
 /* ============================================================ SIMULAÇÃO (slide 5) */
 /* Réplica fiel da classificação de domain/prioridade.py:
@@ -1192,7 +1584,8 @@ function reiniciar(){
   sim.seq = 0; sim.relogio = 480; sim.atendidos = [0,0,0,0]; sim.esperaMax = [null,null,null,null];
   document.querySelectorAll("#chips .chip").forEach(c => c.setAttribute("aria-pressed","false"));
   el("decisao").innerHTML = '<span class="nota">Nenhuma chamada ainda.</span>';
-  atualizarVisor("Demonstração reiniciada. Digite a idade e escolha as condições.");
+  semear();
+  atualizarVisor("Demonstração reiniciada: as três pessoas de exemplo voltaram à fila.");
   desenharFila();
   atualizarApuracao();
 }
@@ -1220,16 +1613,18 @@ document.querySelectorAll("#chips .chip").forEach(c => {
   });
 });
 
-/* estado inicial da demonstração: três pessoas, para o slide nunca abrir vazio */
-(function semear(){
+/* estado inicial da demonstração: três pessoas, para o slide nunca abrir vazio.
+   Também é o que Reiniciar demonstração devolve. */
+function semear(){
   [[34, []], [82, []], [28, ["GESTANTE"]]].forEach(([idade, cond]) => {
     sim.digitos = String(idade);
     cond.forEach(c => sim.condicoes.add(c));
     confirmar();
   });
-  atualizarVisor("Três pessoas de exemplo já estão na fila. Aperte Chamar próximo — ou monte a sua.");
-  atualizarApuracao();
-})();
+}
+semear();
+atualizarVisor("Três pessoas de exemplo já estão na fila. Aperte Chamar próximo — ou monte a sua.");
+atualizarApuracao();
 
 /* mostra o primeiro componente do diagrama, para o slide 3 não abrir "frio" */
 mostrarNo("dominio");
