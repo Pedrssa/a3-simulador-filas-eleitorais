@@ -1,3 +1,19 @@
+> ## 📌 Este é o roteiro do deck COMPLEMENTAR
+>
+> A apresentação **avaliada** pela banca é a de `docs/apresentacao_a3.html` / `.pptx` / `.pdf`, e o
+> roteiro dela é [`docs/roteiro_apresentacao.md`](../docs/roteiro_apresentacao.md) — **esse é o roteiro
+> canônico da avaliação A3**.
+>
+> O motivo é de formato: o enunciado exige 20 minutos na estrutura **3 min de problema + 7 min de
+> demonstração + 10 min de arguição individual**, e só o deck de `docs/` atende a essa estrutura.
+> O deck de `presentation/` tem 9 slides para 13–15 minutos e não traz bloco de arguição individual.
+>
+> Isso **não deprecia** este material: o deck de `presentation/` segue vivo e atualizado como vitrine
+> do projeto, fonte das capturas reais da interface e do painel interativo, e apoio visual.
+> Use este roteiro para esse deck; use o canônico para a apresentação da banca.
+
+---
+
 # Roteiro da apresentação web — SEÇÃO 8-BIT
 
 **Avaliação A3 · Programação de Soluções Computacionais**

@@ -2,6 +2,10 @@
 
 A apresentação abre **offline**, sem build e sem CDN. Tudo o que ela usa está nesta pasta.
 
+> **Material complementar.** O deck canônico da avaliação A3 é `docs/apresentacao_a3.html` / `.pptx` /
+> `.pdf` (estrutura 3 + 7 + 10, 20 min), com roteiro em `docs/roteiro_apresentacao.md`. A pasta
+> `presentation/` é a vitrine do projeto e a fonte das capturas reais da interface.
+
 ## Fontes (`fonts/`)
 
 | Arquivo | Família | Licença |
